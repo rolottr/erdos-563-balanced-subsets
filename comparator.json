@@ -1,0 +1,43 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Erdos563Struct.hasBalancedSubsets_iff_card_eq",
+    "Erdos563Struct.F_le_succ",
+    "Erdos563Struct.two_le_F",
+    "Erdos563Struct.three_le_F",
+    "Erdos563Struct.F_eq_succ_iff",
+    "Erdos563Struct.F_eq_succ_iff_odd",
+    "Erdos563Struct.F_eq_succ_iff_even",
+    "Erdos563Struct.F_half",
+    "Erdos563Struct.F_eq_zero_of_lt",
+    "Erdos563Struct.F_mono_alpha",
+    "Erdos563Struct.F_gt_of_no_integer",
+    "Erdos563Struct.F_gt_of_constant_of_not_dvd",
+    "Erdos563Struct.five_le_F",
+    "Erdos563Struct.six_le_F",
+    "Erdos563Struct.seven_le_F",
+    "Erdos563Struct.eight_le_F",
+    "Erdos563Struct.edgeCount_in_propagated_window",
+    "Erdos563Struct.F_gt_of_window_dead",
+    "Erdos563Struct.seven_le_F_of_two_fifths",
+    "Erdos563Struct.eleven_le_F",
+    "Erdos563Struct.thirteen_le_F",
+    "Erdos563Struct.seventeen_le_F",
+    "Erdos563Struct.twentythree_le_F",
+    "Erdos563Struct.erdos_563_propagation_bounds",
+    "Erdos563Struct.es_aux",
+    "Erdos563Struct.four_le_F_ramsey",
+    "Erdos563Struct.card_lt_pow_of_hasBalancedSubsets",
+    "Erdos563Struct.F_gt_log",
+    "Erdos563Struct.hasBalancedSubsets_zero_iff",
+    "Erdos563Struct.four_le_F",
+    "Erdos563Struct.F_eight_bounds",
+    "Erdos563Struct.erdos_563_exact_small_values"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

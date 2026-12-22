@@ -1,0 +1,400 @@
+D=3 m=4 window=[3, 3] first empty at size 6
+D=5 m=6 window=[7, 8] first empty at size 10
+D=7 m=8 window=[13, 15] first empty at size 14
+D=9 m=10 window=[21, 24] first empty at size 18
+D=11 m=12 window=[31, 35] first empty at size 22
+D=13 m=14 window=[43, 48] first empty at size 26
+D=15 m=16 window=[57, 63] first empty at size 30
+D=17 m=18 window=[73, 80] first empty at size 34
+D=19 m=20 window=[91, 99] first empty at size 38
+D=21 m=22 window=[111, 120] first empty at size 42
+D=23 m=24 window=[133, 143] first empty at size 46
+D=25 m=26 window=[157, 168] first empty at size 50
+D=27 m=28 window=[183, 195] first empty at size 54
+D=29 m=30 window=[211, 224] first empty at size 58
+D=31 m=32 window=[241, 255] first empty at size 62
+D=33 m=34 window=[273, 288] first empty at size 66
+D=35 m=36 window=[307, 323] first empty at size 70
+D=37 m=38 window=[343, 360] first empty at size 74
+D=39 m=40 window=[381, 399] first empty at size 78
+D=41 m=42 window=[421, 440] first empty at size 82
+D=43 m=44 window=[463, 483] first empty at size 86
+D=45 m=46 window=[507, 528] first empty at size 90
+D=47 m=48 window=[553, 575] first empty at size 94
+D=49 m=50 window=[601, 624] first empty at size 98
+D=51 m=52 window=[651, 675] first empty at size 102
+D=53 m=54 window=[703, 728] first empty at size 106
+D=55 m=56 window=[757, 783] first empty at size 110
+D=57 m=58 window=[813, 840] first empty at size 114
+D=59 m=60 window=[871, 899] first empty at size 118
+D=61 m=62 window=[931, 960] first empty at size 122
+D=63 m=64 window=[993, 1023] first empty at size 126
+D=65 m=66 window=[1057, 1088] first empty at size 130
+D=67 m=68 window=[1123, 1155] first empty at size 134
+D=69 m=70 window=[1191, 1224] first empty at size 138
+D=71 m=72 window=[1261, 1295] first empty at size 142
+D=73 m=74 window=[1333, 1368] first empty at size 146
+D=75 m=76 window=[1407, 1443] first empty at size 150
+D=77 m=78 window=[1483, 1520] first empty at size 154
+D=79 m=80 window=[1561, 1599] first empty at size 158
+D=81 m=82 window=[1641, 1680] first empty at size 162
+D=83 m=84 window=[1723, 1763] first empty at size 166
+D=85 m=86 window=[1807, 1848] first empty at size 170
+D=87 m=88 window=[1893, 1935] first empty at size 174
+D=89 m=90 window=[1981, 2024] first empty at size 178
+D=91 m=92 window=[2071, 2115] first empty at size 182
+D=93 m=94 window=[2163, 2208] first empty at size 186
+D=95 m=96 window=[2257, 2303] first empty at size 190
+D=97 m=98 window=[2353, 2400] first empty at size 194
+D=99 m=100 window=[2451, 2499] first empty at size 198
+D=101 m=102 window=[2551, 2600] first empty at size 202
+D=103 m=104 window=[2653, 2703] first empty at size 206
+D=105 m=106 window=[2757, 2808] first empty at size 210
+D=107 m=108 window=[2863, 2915] first empty at size 214
+D=109 m=110 window=[2971, 3024] first empty at size 218
+D=111 m=112 window=[3081, 3135] first empty at size 222
+D=113 m=114 window=[3193, 3248] first empty at size 226
+D=115 m=116 window=[3307, 3363] first empty at size 230
+D=117 m=118 window=[3423, 3480] first empty at size 234
+D=119 m=120 window=[3541, 3599] first empty at size 238
+D=121 m=122 window=[3661, 3720] first empty at size 242
+D=123 m=124 window=[3783, 3843] first empty at size 246
+D=125 m=126 window=[3907, 3968] first empty at size 250
+D=127 m=128 window=[4033, 4095] first empty at size 254
+D=129 m=130 window=[4161, 4224] first empty at size 258
+D=131 m=132 window=[4291, 4355] first empty at size 262
+D=133 m=134 window=[4423, 4488] first empty at size 266
+D=135 m=136 window=[4557, 4623] first empty at size 270
+D=137 m=138 window=[4693, 4760] first empty at size 274
+D=139 m=140 window=[4831, 4899] first empty at size 278
+D=141 m=142 window=[4971, 5040] first empty at size 282
+D=143 m=144 window=[5113, 5183] first empty at size 286
+D=145 m=146 window=[5257, 5328] first empty at size 290
+D=147 m=148 window=[5403, 5475] first empty at size 294
+D=149 m=150 window=[5551, 5624] first empty at size 298
+D=151 m=152 window=[5701, 5775] first empty at size 302
+D=153 m=154 window=[5853, 5928] first empty at size 306
+D=155 m=156 window=[6007, 6083] first empty at size 310
+D=157 m=158 window=[6163, 6240] first empty at size 314
+D=159 m=160 window=[6321, 6399] first empty at size 318
+D=161 m=162 window=[6481, 6560] first empty at size 322
+D=163 m=164 window=[6643, 6723] first empty at size 326
+D=165 m=166 window=[6807, 6888] first empty at size 330
+D=167 m=168 window=[6973, 7055] first empty at size 334
+D=169 m=170 window=[7141, 7224] first empty at size 338
+D=171 m=172 window=[7311, 7395] first empty at size 342
+D=173 m=174 window=[7483, 7568] first empty at size 346
+D=175 m=176 window=[7657, 7743] first empty at size 350
+D=177 m=178 window=[7833, 7920] first empty at size 354
+D=179 m=180 window=[8011, 8099] first empty at size 358
+D=181 m=182 window=[8191, 8280] first empty at size 362
+D=183 m=184 window=[8373, 8463] first empty at size 366
+D=185 m=186 window=[8557, 8648] first empty at size 370
+D=187 m=188 window=[8743, 8835] first empty at size 374
+D=189 m=190 window=[8931, 9024] first empty at size 378
+D=191 m=192 window=[9121, 9215] first empty at size 382
+D=193 m=194 window=[9313, 9408] first empty at size 386
+D=195 m=196 window=[9507, 9603] first empty at size 390
+D=197 m=198 window=[9703, 9800] first empty at size 394
+D=199 m=200 window=[9901, 9999] first empty at size 398
+D=201 m=202 window=[10101, 10200] first empty at size 402
+D=203 m=204 window=[10303, 10403] first empty at size 406
+D=205 m=206 window=[10507, 10608] first empty at size 410
+D=207 m=208 window=[10713, 10815] first empty at size 414
+D=209 m=210 window=[10921, 11024] first empty at size 418
+D=211 m=212 window=[11131, 11235] first empty at size 422
+D=213 m=214 window=[11343, 11448] first empty at size 426
+D=215 m=216 window=[11557, 11663] first empty at size 430
+D=217 m=218 window=[11773, 11880] first empty at size 434
+D=219 m=220 window=[11991, 12099] first empty at size 438
+D=221 m=222 window=[12211, 12320] first empty at size 442
+D=223 m=224 window=[12433, 12543] first empty at size 446
+D=225 m=226 window=[12657, 12768] first empty at size 450
+D=227 m=228 window=[12883, 12995] first empty at size 454
+D=229 m=230 window=[13111, 13224] first empty at size 458
+D=231 m=232 window=[13341, 13455] first empty at size 462
+D=233 m=234 window=[13573, 13688] first empty at size 466
+D=235 m=236 window=[13807, 13923] first empty at size 470
+D=237 m=238 window=[14043, 14160] first empty at size 474
+D=239 m=240 window=[14281, 14399] first empty at size 478
+D=241 m=242 window=[14521, 14640] first empty at size 482
+D=243 m=244 window=[14763, 14883] first empty at size 486
+D=245 m=246 window=[15007, 15128] first empty at size 490
+D=247 m=248 window=[15253, 15375] first empty at size 494
+D=249 m=250 window=[15501, 15624] first empty at size 498
+D=251 m=252 window=[15751, 15875] first empty at size 502
+D=253 m=254 window=[16003, 16128] first empty at size 506
+D=255 m=256 window=[16257, 16383] first empty at size 510
+D=257 m=258 window=[16513, 16640] first empty at size 514
+D=259 m=260 window=[16771, 16899] first empty at size 518
+D=261 m=262 window=[17031, 17160] first empty at size 522
+D=263 m=264 window=[17293, 17423] first empty at size 526
+D=265 m=266 window=[17557, 17688] first empty at size 530
+D=267 m=268 window=[17823, 17955] first empty at size 534
+D=269 m=270 window=[18091, 18224] first empty at size 538
+D=271 m=272 window=[18361, 18495] first empty at size 542
+D=273 m=274 window=[18633, 18768] first empty at size 546
+D=275 m=276 window=[18907, 19043] first empty at size 550
+D=277 m=278 window=[19183, 19320] first empty at size 554
+D=279 m=280 window=[19461, 19599] first empty at size 558
+D=281 m=282 window=[19741, 19880] first empty at size 562
+D=283 m=284 window=[20023, 20163] first empty at size 566
+D=285 m=286 window=[20307, 20448] first empty at size 570
+D=287 m=288 window=[20593, 20735] first empty at size 574
+D=289 m=290 window=[20881, 21024] first empty at size 578
+D=291 m=292 window=[21171, 21315] first empty at size 582
+D=293 m=294 window=[21463, 21608] first empty at size 586
+D=295 m=296 window=[21757, 21903] first empty at size 590
+D=297 m=298 window=[22053, 22200] first empty at size 594
+D=299 m=300 window=[22351, 22499] first empty at size 598
+D=301 m=302 window=[22651, 22800] first empty at size 602
+D=303 m=304 window=[22953, 23103] first empty at size 606
+D=305 m=306 window=[23257, 23408] first empty at size 610
+D=307 m=308 window=[23563, 23715] first empty at size 614
+D=309 m=310 window=[23871, 24024] first empty at size 618
+D=311 m=312 window=[24181, 24335] first empty at size 622
+D=313 m=314 window=[24493, 24648] first empty at size 626
+D=315 m=316 window=[24807, 24963] first empty at size 630
+D=317 m=318 window=[25123, 25280] first empty at size 634
+D=319 m=320 window=[25441, 25599] first empty at size 638
+D=321 m=322 window=[25761, 25920] first empty at size 642
+D=323 m=324 window=[26083, 26243] first empty at size 646
+D=325 m=326 window=[26407, 26568] first empty at size 650
+D=327 m=328 window=[26733, 26895] first empty at size 654
+D=329 m=330 window=[27061, 27224] first empty at size 658
+D=331 m=332 window=[27391, 27555] first empty at size 662
+D=333 m=334 window=[27723, 27888] first empty at size 666
+D=335 m=336 window=[28057, 28223] first empty at size 670
+D=337 m=338 window=[28393, 28560] first empty at size 674
+D=339 m=340 window=[28731, 28899] first empty at size 678
+D=341 m=342 window=[29071, 29240] first empty at size 682
+D=343 m=344 window=[29413, 29583] first empty at size 686
+D=345 m=346 window=[29757, 29928] first empty at size 690
+D=347 m=348 window=[30103, 30275] first empty at size 694
+D=349 m=350 window=[30451, 30624] first empty at size 698
+D=351 m=352 window=[30801, 30975] first empty at size 702
+D=353 m=354 window=[31153, 31328] first empty at size 706
+D=355 m=356 window=[31507, 31683] first empty at size 710
+D=357 m=358 window=[31863, 32040] first empty at size 714
+D=359 m=360 window=[32221, 32399] first empty at size 718
+D=361 m=362 window=[32581, 32760] first empty at size 722
+D=363 m=364 window=[32943, 33123] first empty at size 726
+D=365 m=366 window=[33307, 33488] first empty at size 730
+D=367 m=368 window=[33673, 33855] first empty at size 734
+D=369 m=370 window=[34041, 34224] first empty at size 738
+D=371 m=372 window=[34411, 34595] first empty at size 742
+D=373 m=374 window=[34783, 34968] first empty at size 746
+D=375 m=376 window=[35157, 35343] first empty at size 750
+D=377 m=378 window=[35533, 35720] first empty at size 754
+D=379 m=380 window=[35911, 36099] first empty at size 758
+D=381 m=382 window=[36291, 36480] first empty at size 762
+D=383 m=384 window=[36673, 36863] first empty at size 766
+D=385 m=386 window=[37057, 37248] first empty at size 770
+D=387 m=388 window=[37443, 37635] first empty at size 774
+D=389 m=390 window=[37831, 38024] first empty at size 778
+D=391 m=392 window=[38221, 38415] first empty at size 782
+D=393 m=394 window=[38613, 38808] first empty at size 786
+D=395 m=396 window=[39007, 39203] first empty at size 790
+D=397 m=398 window=[39403, 39600] first empty at size 794
+D=399 m=400 window=[39801, 39999] first empty at size 798
+D=3 m=4 window=[3, 3] first empty at size 6 (2D)
+D=5 m=6 window=[7, 8] first empty at size 10 (2D)
+D=7 m=8 window=[13, 15] first empty at size 14 (2D)
+D=9 m=10 window=[21, 24] first empty at size 18 (2D)
+D=11 m=12 window=[31, 35] first empty at size 22 (2D)
+D=13 m=14 window=[43, 48] first empty at size 26 (2D)
+D=15 m=16 window=[57, 63] first empty at size 30 (2D)
+D=17 m=18 window=[73, 80] first empty at size 34 (2D)
+D=19 m=20 window=[91, 99] first empty at size 38 (2D)
+D=21 m=22 window=[111, 120] first empty at size 42 (2D)
+D=23 m=24 window=[133, 143] first empty at size 46 (2D)
+D=25 m=26 window=[157, 168] first empty at size 50 (2D)
+D=27 m=28 window=[183, 195] first empty at size 54 (2D)
+D=29 m=30 window=[211, 224] first empty at size 58 (2D)
+D=31 m=32 window=[241, 255] first empty at size 62 (2D)
+D=33 m=34 window=[273, 288] first empty at size 66 (2D)
+D=35 m=36 window=[307, 323] first empty at size 70 (2D)
+D=37 m=38 window=[343, 360] first empty at size 74 (2D)
+D=39 m=40 window=[381, 399] first empty at size 78 (2D)
+D=41 m=42 window=[421, 440] first empty at size 82 (2D)
+D=43 m=44 window=[463, 483] first empty at size 86 (2D)
+D=45 m=46 window=[507, 528] first empty at size 90 (2D)
+D=47 m=48 window=[553, 575] first empty at size 94 (2D)
+D=49 m=50 window=[601, 624] first empty at size 98 (2D)
+D=51 m=52 window=[651, 675] first empty at size 102 (2D)
+D=53 m=54 window=[703, 728] first empty at size 106 (2D)
+D=55 m=56 window=[757, 783] first empty at size 110 (2D)
+D=57 m=58 window=[813, 840] first empty at size 114 (2D)
+D=59 m=60 window=[871, 899] first empty at size 118 (2D)
+D=61 m=62 window=[931, 960] first empty at size 122 (2D)
+D=63 m=64 window=[993, 1023] first empty at size 126 (2D)
+D=65 m=66 window=[1057, 1088] first empty at size 130 (2D)
+D=67 m=68 window=[1123, 1155] first empty at size 134 (2D)
+D=69 m=70 window=[1191, 1224] first empty at size 138 (2D)
+D=71 m=72 window=[1261, 1295] first empty at size 142 (2D)
+D=73 m=74 window=[1333, 1368] first empty at size 146 (2D)
+D=75 m=76 window=[1407, 1443] first empty at size 150 (2D)
+D=77 m=78 window=[1483, 1520] first empty at size 154 (2D)
+D=79 m=80 window=[1561, 1599] first empty at size 158 (2D)
+D=81 m=82 window=[1641, 1680] first empty at size 162 (2D)
+D=83 m=84 window=[1723, 1763] first empty at size 166 (2D)
+D=85 m=86 window=[1807, 1848] first empty at size 170 (2D)
+D=87 m=88 window=[1893, 1935] first empty at size 174 (2D)
+D=89 m=90 window=[1981, 2024] first empty at size 178 (2D)
+D=91 m=92 window=[2071, 2115] first empty at size 182 (2D)
+D=93 m=94 window=[2163, 2208] first empty at size 186 (2D)
+D=95 m=96 window=[2257, 2303] first empty at size 190 (2D)
+D=97 m=98 window=[2353, 2400] first empty at size 194 (2D)
+D=99 m=100 window=[2451, 2499] first empty at size 198 (2D)
+D=101 m=102 window=[2551, 2600] first empty at size 202 (2D)
+D=103 m=104 window=[2653, 2703] first empty at size 206 (2D)
+D=105 m=106 window=[2757, 2808] first empty at size 210 (2D)
+D=107 m=108 window=[2863, 2915] first empty at size 214 (2D)
+D=109 m=110 window=[2971, 3024] first empty at size 218 (2D)
+D=111 m=112 window=[3081, 3135] first empty at size 222 (2D)
+D=113 m=114 window=[3193, 3248] first empty at size 226 (2D)
+D=115 m=116 window=[3307, 3363] first empty at size 230 (2D)
+D=117 m=118 window=[3423, 3480] first empty at size 234 (2D)
+D=119 m=120 window=[3541, 3599] first empty at size 238 (2D)
+D=121 m=122 window=[3661, 3720] first empty at size 242 (2D)
+D=123 m=124 window=[3783, 3843] first empty at size 246 (2D)
+D=125 m=126 window=[3907, 3968] first empty at size 250 (2D)
+D=127 m=128 window=[4033, 4095] first empty at size 254 (2D)
+D=129 m=130 window=[4161, 4224] first empty at size 258 (2D)
+D=131 m=132 window=[4291, 4355] first empty at size 262 (2D)
+D=133 m=134 window=[4423, 4488] first empty at size 266 (2D)
+D=135 m=136 window=[4557, 4623] first empty at size 270 (2D)
+D=137 m=138 window=[4693, 4760] first empty at size 274 (2D)
+D=139 m=140 window=[4831, 4899] first empty at size 278 (2D)
+D=141 m=142 window=[4971, 5040] first empty at size 282 (2D)
+D=143 m=144 window=[5113, 5183] first empty at size 286 (2D)
+D=145 m=146 window=[5257, 5328] first empty at size 290 (2D)
+D=147 m=148 window=[5403, 5475] first empty at size 294 (2D)
+D=149 m=150 window=[5551, 5624] first empty at size 298 (2D)
+D=151 m=152 window=[5701, 5775] first empty at size 302 (2D)
+D=153 m=154 window=[5853, 5928] first empty at size 306 (2D)
+D=155 m=156 window=[6007, 6083] first empty at size 310 (2D)
+D=157 m=158 window=[6163, 6240] first empty at size 314 (2D)
+D=159 m=160 window=[6321, 6399] first empty at size 318 (2D)
+D=161 m=162 window=[6481, 6560] first empty at size 322 (2D)
+D=163 m=164 window=[6643, 6723] first empty at size 326 (2D)
+D=165 m=166 window=[6807, 6888] first empty at size 330 (2D)
+D=167 m=168 window=[6973, 7055] first empty at size 334 (2D)
+D=169 m=170 window=[7141, 7224] first empty at size 338 (2D)
+D=171 m=172 window=[7311, 7395] first empty at size 342 (2D)
+D=173 m=174 window=[7483, 7568] first empty at size 346 (2D)
+D=175 m=176 window=[7657, 7743] first empty at size 350 (2D)
+D=177 m=178 window=[7833, 7920] first empty at size 354 (2D)
+D=179 m=180 window=[8011, 8099] first empty at size 358 (2D)
+D=181 m=182 window=[8191, 8280] first empty at size 362 (2D)
+D=183 m=184 window=[8373, 8463] first empty at size 366 (2D)
+D=185 m=186 window=[8557, 8648] first empty at size 370 (2D)
+D=187 m=188 window=[8743, 8835] first empty at size 374 (2D)
+D=189 m=190 window=[8931, 9024] first empty at size 378 (2D)
+D=191 m=192 window=[9121, 9215] first empty at size 382 (2D)
+D=193 m=194 window=[9313, 9408] first empty at size 386 (2D)
+D=195 m=196 window=[9507, 9603] first empty at size 390 (2D)
+D=197 m=198 window=[9703, 9800] first empty at size 394 (2D)
+D=199 m=200 window=[9901, 9999] first empty at size 398 (2D)
+D=201 m=202 window=[10101, 10200] first empty at size 402 (2D)
+D=203 m=204 window=[10303, 10403] first empty at size 406 (2D)
+D=205 m=206 window=[10507, 10608] first empty at size 410 (2D)
+D=207 m=208 window=[10713, 10815] first empty at size 414 (2D)
+D=209 m=210 window=[10921, 11024] first empty at size 418 (2D)
+D=211 m=212 window=[11131, 11235] first empty at size 422 (2D)
+D=213 m=214 window=[11343, 11448] first empty at size 426 (2D)
+D=215 m=216 window=[11557, 11663] first empty at size 430 (2D)
+D=217 m=218 window=[11773, 11880] first empty at size 434 (2D)
+D=219 m=220 window=[11991, 12099] first empty at size 438 (2D)
+D=221 m=222 window=[12211, 12320] first empty at size 442 (2D)
+D=223 m=224 window=[12433, 12543] first empty at size 446 (2D)
+D=225 m=226 window=[12657, 12768] first empty at size 450 (2D)
+D=227 m=228 window=[12883, 12995] first empty at size 454 (2D)
+D=229 m=230 window=[13111, 13224] first empty at size 458 (2D)
+D=231 m=232 window=[13341, 13455] first empty at size 462 (2D)
+D=233 m=234 window=[13573, 13688] first empty at size 466 (2D)
+D=235 m=236 window=[13807, 13923] first empty at size 470 (2D)
+D=237 m=238 window=[14043, 14160] first empty at size 474 (2D)
+D=239 m=240 window=[14281, 14399] first empty at size 478 (2D)
+D=241 m=242 window=[14521, 14640] first empty at size 482 (2D)
+D=243 m=244 window=[14763, 14883] first empty at size 486 (2D)
+D=245 m=246 window=[15007, 15128] first empty at size 490 (2D)
+D=247 m=248 window=[15253, 15375] first empty at size 494 (2D)
+D=249 m=250 window=[15501, 15624] first empty at size 498 (2D)
+D=251 m=252 window=[15751, 15875] first empty at size 502 (2D)
+D=253 m=254 window=[16003, 16128] first empty at size 506 (2D)
+D=255 m=256 window=[16257, 16383] first empty at size 510 (2D)
+D=257 m=258 window=[16513, 16640] first empty at size 514 (2D)
+D=259 m=260 window=[16771, 16899] first empty at size 518 (2D)
+D=261 m=262 window=[17031, 17160] first empty at size 522 (2D)
+D=263 m=264 window=[17293, 17423] first empty at size 526 (2D)
+D=265 m=266 window=[17557, 17688] first empty at size 530 (2D)
+D=267 m=268 window=[17823, 17955] first empty at size 534 (2D)
+D=269 m=270 window=[18091, 18224] first empty at size 538 (2D)
+D=271 m=272 window=[18361, 18495] first empty at size 542 (2D)
+D=273 m=274 window=[18633, 18768] first empty at size 546 (2D)
+D=275 m=276 window=[18907, 19043] first empty at size 550 (2D)
+D=277 m=278 window=[19183, 19320] first empty at size 554 (2D)
+D=279 m=280 window=[19461, 19599] first empty at size 558 (2D)
+D=281 m=282 window=[19741, 19880] first empty at size 562 (2D)
+D=283 m=284 window=[20023, 20163] first empty at size 566 (2D)
+D=285 m=286 window=[20307, 20448] first empty at size 570 (2D)
+D=287 m=288 window=[20593, 20735] first empty at size 574 (2D)
+D=289 m=290 window=[20881, 21024] first empty at size 578 (2D)
+D=291 m=292 window=[21171, 21315] first empty at size 582 (2D)
+D=293 m=294 window=[21463, 21608] first empty at size 586 (2D)
+D=295 m=296 window=[21757, 21903] first empty at size 590 (2D)
+D=297 m=298 window=[22053, 22200] first empty at size 594 (2D)
+D=299 m=300 window=[22351, 22499] first empty at size 598 (2D)
+D=301 m=302 window=[22651, 22800] first empty at size 602 (2D)
+D=303 m=304 window=[22953, 23103] first empty at size 606 (2D)
+D=305 m=306 window=[23257, 23408] first empty at size 610 (2D)
+D=307 m=308 window=[23563, 23715] first empty at size 614 (2D)
+D=309 m=310 window=[23871, 24024] first empty at size 618 (2D)
+D=311 m=312 window=[24181, 24335] first empty at size 622 (2D)
+D=313 m=314 window=[24493, 24648] first empty at size 626 (2D)
+D=315 m=316 window=[24807, 24963] first empty at size 630 (2D)
+D=317 m=318 window=[25123, 25280] first empty at size 634 (2D)
+D=319 m=320 window=[25441, 25599] first empty at size 638 (2D)
+D=321 m=322 window=[25761, 25920] first empty at size 642 (2D)
+D=323 m=324 window=[26083, 26243] first empty at size 646 (2D)
+D=325 m=326 window=[26407, 26568] first empty at size 650 (2D)
+D=327 m=328 window=[26733, 26895] first empty at size 654 (2D)
+D=329 m=330 window=[27061, 27224] first empty at size 658 (2D)
+D=331 m=332 window=[27391, 27555] first empty at size 662 (2D)
+D=333 m=334 window=[27723, 27888] first empty at size 666 (2D)
+D=335 m=336 window=[28057, 28223] first empty at size 670 (2D)
+D=337 m=338 window=[28393, 28560] first empty at size 674 (2D)
+D=339 m=340 window=[28731, 28899] first empty at size 678 (2D)
+D=341 m=342 window=[29071, 29240] first empty at size 682 (2D)
+D=343 m=344 window=[29413, 29583] first empty at size 686 (2D)
+D=345 m=346 window=[29757, 29928] first empty at size 690 (2D)
+D=347 m=348 window=[30103, 30275] first empty at size 694 (2D)
+D=349 m=350 window=[30451, 30624] first empty at size 698 (2D)
+D=351 m=352 window=[30801, 30975] first empty at size 702 (2D)
+D=353 m=354 window=[31153, 31328] first empty at size 706 (2D)
+D=355 m=356 window=[31507, 31683] first empty at size 710 (2D)
+D=357 m=358 window=[31863, 32040] first empty at size 714 (2D)
+D=359 m=360 window=[32221, 32399] first empty at size 718 (2D)
+D=361 m=362 window=[32581, 32760] first empty at size 722 (2D)
+D=363 m=364 window=[32943, 33123] first empty at size 726 (2D)
+D=365 m=366 window=[33307, 33488] first empty at size 730 (2D)
+D=367 m=368 window=[33673, 33855] first empty at size 734 (2D)
+D=369 m=370 window=[34041, 34224] first empty at size 738 (2D)
+D=371 m=372 window=[34411, 34595] first empty at size 742 (2D)
+D=373 m=374 window=[34783, 34968] first empty at size 746 (2D)
+D=375 m=376 window=[35157, 35343] first empty at size 750 (2D)
+D=377 m=378 window=[35533, 35720] first empty at size 754 (2D)
+D=379 m=380 window=[35911, 36099] first empty at size 758 (2D)
+D=381 m=382 window=[36291, 36480] first empty at size 762 (2D)
+D=383 m=384 window=[36673, 36863] first empty at size 766 (2D)
+D=385 m=386 window=[37057, 37248] first empty at size 770 (2D)
+D=387 m=388 window=[37443, 37635] first empty at size 774 (2D)
+D=389 m=390 window=[37831, 38024] first empty at size 778 (2D)
+D=391 m=392 window=[38221, 38415] first empty at size 782 (2D)
+D=393 m=394 window=[38613, 38808] first empty at size 786 (2D)
+D=395 m=396 window=[39007, 39203] first empty at size 790 (2D)
+D=397 m=398 window=[39403, 39600] first empty at size 794 (2D)
+D=399 m=400 window=[39801, 39999] first empty at size 798 (2D)
+observation holds for every odd D with 3 <= D <= 399: 199 values; the window of size D + 1 first dies at size 2 D, so the propagation obstruction gives F(n, alpha) >= D + 2 for n >= 2 D at alpha = (D - 1) / (2 D)
+outcome: finite observation on a finite range; not a theorem, not formalised

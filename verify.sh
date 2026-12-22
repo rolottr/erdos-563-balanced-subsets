@@ -1,0 +1,297 @@
+#!/usr/bin/env bash
+# One command that a reader runs to check this repository. Exit 0 only if every step passes.
+# Requires elan (the toolchain is pinned in lean-toolchain), Python 3.8+ and a C compiler (gcc or cc).
+#
+# What it checks, in order:
+#   1. the text identity of the six definitions and of the 32 compared statements between Challenge.lean,
+#      Solution.lean and the backing theorems, and the word-for-word copy of the two upstream definitions
+#      in Erdos563/Upstream.lean and Erdos563/Definitions.lean (twelve negative controls must be rejected);
+#   2. that Challenge.lean elaborates with exactly 32 `sorry` warnings and nothing else;
+#   3. that the proof modules, the bridge and Solution.lean build with zero warnings;
+#   4. the Lean 4 gate: source scan, build, pinned packages, kernel replay of every module with the
+#      toolchain's leanchecker, and the out-of-band axiom audit of the 142 theorems of the proof files, the
+#      2 bridge theorems and the 32 public theorems (scripts/lean_gate.py with scripts/lean/GateAudit.lean,
+#      which loads the built modules as data);
+#   5. the check programs: their self-tests (every planted violation must be caught), the exact small
+#      values of F(n, alpha) for 3 <= n <= 8 recomputed exhaustively and compared with the stored output,
+#      the independence of the output of the number of chunks, and the finite propagation observation;
+#   6. that SHA256SUMS lists every file of the repository with its digest.
+# What it does not check: whether the upstream statement says what the problem says, and anything about
+# the ideas of the proofs. The registry's comparison of Challenge.lean against Solution.lean is
+# `lake comparator --config comparator.json` (Linux; it prints `Your solution is okay!`), which this script
+# does not run. This script and scripts/lean_gate.py live in the repository they check, so their author
+# could change them: a reader who does not want to trust the author runs the checks with their own copy of
+# the gate (tools/lean_gate.py of mining-science-erdos-swarm).
+set -euo pipefail
+cd "$(dirname "$0")"
+
+export PATH="${ELAN_HOME:-$HOME/.elan}/bin:$PATH"
+export PYTHONDONTWRITEBYTECODE=1
+export GIT_OPTIONAL_LOCKS=0
+export LEAN_NUM_THREADS="${LEAN_NUM_THREADS:-1}"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+fail() { echo "FAIL: $*"; exit 1; }
+# a Lean diagnostic in either format: `F:L:C: warning: m` (lean) or `warning: F:L:C: m` (lake)
+diag() { grep -E "warning:|error:" "$1" || true; }
+nodiag() { grep -vE "declaration uses .sorry." || true; }
+
+echo "== 1. definitions and statements: Challenge.lean against Solution.lean, the project files and the pinned upstream file"
+python3 -I -B scripts/check_statements.py
+
+if [ ! -d ".lake/packages/mathlib/.lake/build" ]; then
+  echo "== fetching the Mathlib build cache"
+  lake exe cache get || echo "(cache fetch unavailable; building from source)"
+fi
+
+echo "== 2. elaborating Challenge.lean (exactly 32 deliberate sorry warnings, nothing else)"
+rc=0
+lake env lean Challenge.lean > "$tmp/challenge.log" 2>&1 || rc=$?
+[ "$rc" -eq 0 ] || { cat "$tmp/challenge.log"; fail "Challenge.lean did not elaborate (exit $rc)"; }
+n_sorry="$(grep -cE 'declaration uses .sorry.' "$tmp/challenge.log" || true)"
+[ "$n_sorry" -eq 32 ] || { cat "$tmp/challenge.log"; fail "expected 32 sorry warnings in Challenge.lean, found $n_sorry"; }
+if diag "$tmp/challenge.log" | nodiag | grep -q .; then
+  diag "$tmp/challenge.log" | nodiag; fail "unexpected diagnostics in Challenge.lean"
+fi
+echo "PASS: Challenge.lean elaborates with exactly the 32 statement holes ($(head -1 "$tmp/challenge.log"))"
+
+echo "== 3. building the proof modules, the bridge and Solution.lean (single-threaded); zero warnings allowed"
+for mod in Erdos563.Definitions Erdos563.DoubleCount Erdos563.Structural Erdos563.Propagation Erdos563.Ramsey Erdos563.Table Erdos563.Witnesses Erdos563.Upstream Erdos563 Solution; do
+  rc=0
+  LEAN_NUM_THREADS="$LEAN_NUM_THREADS" lake build "$mod" > "$tmp/build_$mod.log" 2>&1 || rc=$?
+  [ "$rc" -eq 0 ] || { cat "$tmp/build_$mod.log"; fail "lake build $mod (exit $rc)"; }
+  if diag "$tmp/build_$mod.log" | grep -q .; then cat "$tmp/build_$mod.log"; fail "diagnostics in lake build $mod"; fi
+done
+echo "PASS: 10 modules build with zero warnings"
+
+echo "== 4. Lean 4 gate (source scan, build, pinned packages, leanchecker kernel replay, out-of-band axiom audit of 176 declarations)"
+python3 -B scripts/lean_gate.py \
+  --root "$PWD" \
+  --module "Erdos563" \
+  --module "Solution" \
+  --theorem "Erdos563Struct.edgeCount_eq_card" \
+  --theorem "Erdos563Struct.edgeCount_eq" \
+  --theorem "Erdos563Struct.hasBalancedSubsets_iff" \
+  --theorem "Erdos563Struct.edgeCount_eq_sum" \
+  --theorem "Erdos563Struct.edgeCount_eq_zero" \
+  --theorem "Erdos563Struct.sum_erase_edgeCount" \
+  --theorem "Erdos563Struct.two_mul_choose_two" \
+  --theorem "Erdos563Struct.cast_choose_two'" \
+  --theorem "Erdos563Struct.sum_powersetCard_edgeCount" \
+  --theorem "Erdos563Struct.balancedCard_succ" \
+  --theorem "Erdos563Struct.balancedCard_of_card_eq" \
+  --theorem "Erdos563Struct.hasBalancedSubsets_iff_card_eq_thm" \
+  --theorem "Erdos563Struct.edgeCount_eq_of_constant" \
+  --theorem "Erdos563Struct.hasBalancedSubsets_succ" \
+  --theorem "Erdos563Struct.hasBalancedSubsets_mono" \
+  --theorem "Erdos563Struct.F_spec" \
+  --theorem "Erdos563Struct.F_le_succ_thm" \
+  --theorem "Erdos563Struct.F_le_iff" \
+  --theorem "Erdos563Struct.F_lt_iff" \
+  --theorem "Erdos563Struct.not_hasBalancedSubsets_zero" \
+  --theorem "Erdos563Struct.not_hasBalancedSubsets_one" \
+  --theorem "Erdos563Struct.edgeCount_le_choose_two" \
+  --theorem "Erdos563Struct.not_hasBalancedSubsets_two" \
+  --theorem "Erdos563Struct.F_zero" \
+  --theorem "Erdos563Struct.F_one" \
+  --theorem "Erdos563Struct.F_two" \
+  --theorem "Erdos563Struct.two_le_F_thm" \
+  --theorem "Erdos563Struct.three_le_F_thm" \
+  --theorem "Erdos563Struct.F_gt_of_no_integer_thm" \
+  --theorem "Erdos563Struct.edgeCount_in_window_of_balanced" \
+  --theorem "Erdos563Struct.hasBalancedSubsets_of_window" \
+  --theorem "Erdos563Struct.window_subset_of_le" \
+  --theorem "Erdos563Struct.no_integer_of_le" \
+  --theorem "Erdos563Struct.cast_choose_six" \
+  --theorem "Erdos563Struct.cast_choose_seven" \
+  --theorem "Erdos563Struct.F_gt_of_constant_of_not_dvd_thm" \
+  --theorem "Erdos563Struct.F_gt_of_singleton_window" \
+  --theorem "Erdos563Struct.five_le_F_thm" \
+  --theorem "Erdos563Struct.six_le_F_thm" \
+  --theorem "Erdos563Struct.seven_le_F_thm" \
+  --theorem "Erdos563Struct.eight_le_F_thm" \
+  --theorem "Erdos563Struct.card_univ_fin" \
+  --theorem "Erdos563Struct.edgeCount_univ_eq_card" \
+  --theorem "Erdos563Struct.exists_edgeCount_univ" \
+  --theorem "Erdos563Struct.hasBalancedSubsets_top_iff" \
+  --theorem "Erdos563Struct.F_le_top_iff" \
+  --theorem "Erdos563Struct.choose_two_pos" \
+  --theorem "Erdos563Struct.cast_choose_two_pos" \
+  --theorem "Erdos563Struct.log_four_gt_one" \
+  --theorem "Erdos563Struct.F_eq_succ_iff_thm" \
+  --theorem "Erdos563Struct.F_half_thm" \
+  --theorem "Erdos563Struct.cast_div_two_of_even" \
+  --theorem "Erdos563Struct.cast_div_two_of_odd" \
+  --theorem "Erdos563Struct.F_le_of_even" \
+  --theorem "Erdos563Struct.F_le_of_lt" \
+  --theorem "Erdos563Struct.F_eq_succ_of_odd_ge" \
+  --theorem "Erdos563Struct.F_eq_succ_iff_odd_thm" \
+  --theorem "Erdos563Struct.F_eq_succ_iff_even_thm" \
+  --theorem "Erdos563Struct.balancedCard_iff_zero_of_lt" \
+  --theorem "Erdos563Struct.F_eq_zero_of_lt_thm" \
+  --theorem "Erdos563Struct.F_mono_alpha_thm" \
+  --theorem "Erdos563Struct.edgeCount_eq_choose_two_of_clique" \
+  --theorem "Erdos563Struct.edgeCount_eq_zero_of_anti" \
+  --theorem "Erdos563Struct.not_balancedCard_of_mono_clique" \
+  --theorem "Erdos563Struct.edgeCount_in_propagated_window_thm" \
+  --theorem "Erdos563Struct.F_gt_of_window_dead_thm" \
+  --theorem "Erdos563Struct.seven_le_F_of_two_fifths_thm" \
+  --theorem "Erdos563Struct.eleven_le_F_thm" \
+  --theorem "Erdos563Struct.thirteen_le_F_thm" \
+  --theorem "Erdos563Struct.seventeen_le_F_thm" \
+  --theorem "Erdos563Struct.twentythree_le_F_thm" \
+  --theorem "Erdos563Struct.erdos_563_propagation_bounds_thm" \
+  --theorem "Erdos563Struct.es_aux_thm" \
+  --theorem "Erdos563Struct.exists_mono_clique" \
+  --theorem "Erdos563Struct.not_hasBalancedSubsets_of_mono_clique" \
+  --theorem "Erdos563Struct.four_le_F_ramsey_thm" \
+  --theorem "Erdos563Struct.card_lt_choose_of_hasBalancedSubsets" \
+  --theorem "Erdos563Struct.card_lt_pow_of_hasBalancedSubsets_thm" \
+  --theorem "Erdos563Struct.F_gt_log_thm" \
+  --theorem "Erdos563Struct.edgeCount_pos_of_adj" \
+  --theorem "Erdos563Struct.edgeCount_top" \
+  --theorem "Erdos563Struct.edgeCount_lt_choose_two_of_not_clique" \
+  --theorem "Erdos563Struct.balancedCard_zero_iff" \
+  --theorem "Erdos563Struct.hasBalancedSubsets_zero_iff_thm" \
+  --theorem "Erdos563Struct.window_lo_of_lt" \
+  --theorem "Erdos563Struct.window_hi_of_lt" \
+  --theorem "Erdos563Struct.F_le_of_witness" \
+  --theorem "Erdos563Struct.four_le_F_thm" \
+  --theorem "Erdos563Struct.cast_choose_three" \
+  --theorem "Erdos563Struct.window_of_dec" \
+  --theorem "Erdos563Struct.edge3_window'" \
+  --theorem "Erdos563Struct.edge3_window" \
+  --theorem "Erdos563Struct.path4_window'" \
+  --theorem "Erdos563Struct.path4_window" \
+  --theorem "Erdos563Struct.star4_four'" \
+  --theorem "Erdos563Struct.star4_four" \
+  --theorem "Erdos563Struct.pentagon_three'" \
+  --theorem "Erdos563Struct.pentagon_three" \
+  --theorem "Erdos563Struct.pentagon_four'" \
+  --theorem "Erdos563Struct.pentagon_four" \
+  --theorem "Erdos563Struct.twoTriangles_four'" \
+  --theorem "Erdos563Struct.twoTriangles_four" \
+  --theorem "Erdos563Struct.twoTriangles_five'" \
+  --theorem "Erdos563Struct.twoTriangles_five" \
+  --theorem "Erdos563Struct.sevenEdges_six'" \
+  --theorem "Erdos563Struct.sevenEdges_six" \
+  --theorem "Erdos563Struct.sevenEleven_four'" \
+  --theorem "Erdos563Struct.sevenEleven_four" \
+  --theorem "Erdos563Struct.bipartite34_five'" \
+  --theorem "Erdos563Struct.bipartite34_five" \
+  --theorem "Erdos563Struct.hepta_six'" \
+  --theorem "Erdos563Struct.hepta_six" \
+  --theorem "Erdos563Struct.hepta_seven'" \
+  --theorem "Erdos563Struct.hepta_seven" \
+  --theorem "Erdos563Struct.eightFourteen_four'" \
+  --theorem "Erdos563Struct.eightFourteen_four" \
+  --theorem "Erdos563Struct.bipartite44_five'" \
+  --theorem "Erdos563Struct.bipartite44_five" \
+  --theorem "Erdos563Struct.eightTen_seven'" \
+  --theorem "Erdos563Struct.eightTen_seven" \
+  --theorem "Erdos563Struct.F_three" \
+  --theorem "Erdos563Struct.F_three_top" \
+  --theorem "Erdos563Struct.F_four" \
+  --theorem "Erdos563Struct.F_four_top" \
+  --theorem "Erdos563Struct.F_five" \
+  --theorem "Erdos563Struct.F_five_top" \
+  --theorem "Erdos563Struct.F_six" \
+  --theorem "Erdos563Struct.F_six_five" \
+  --theorem "Erdos563Struct.F_six_six" \
+  --theorem "Erdos563Struct.F_six_seven" \
+  --theorem "Erdos563Struct.F_seven" \
+  --theorem "Erdos563Struct.F_seven_five" \
+  --theorem "Erdos563Struct.F_seven_six" \
+  --theorem "Erdos563Struct.F_seven_seven" \
+  --theorem "Erdos563Struct.F_seven_eight" \
+  --theorem "Erdos563Struct.F_eight" \
+  --theorem "Erdos563Struct.F_eight_five" \
+  --theorem "Erdos563Struct.F_eight_bounds_thm" \
+  --theorem "Erdos563Struct.F_eight_le_seven" \
+  --theorem "Erdos563Struct.F_eight_seven" \
+  --theorem "Erdos563Struct.F_eight_eight" \
+  --theorem "Erdos563Struct.erdos_563_exact_small_values_thm" \
+  --theorem "Erdos563Struct.upstream_hasBalancedSubsets" \
+  --theorem "Erdos563Struct.upstream_F" \
+  --theorem "Erdos563Struct.hasBalancedSubsets_iff_card_eq" \
+  --theorem "Erdos563Struct.F_le_succ" \
+  --theorem "Erdos563Struct.two_le_F" \
+  --theorem "Erdos563Struct.three_le_F" \
+  --theorem "Erdos563Struct.F_eq_succ_iff" \
+  --theorem "Erdos563Struct.F_eq_succ_iff_odd" \
+  --theorem "Erdos563Struct.F_eq_succ_iff_even" \
+  --theorem "Erdos563Struct.F_half" \
+  --theorem "Erdos563Struct.F_eq_zero_of_lt" \
+  --theorem "Erdos563Struct.F_mono_alpha" \
+  --theorem "Erdos563Struct.F_gt_of_no_integer" \
+  --theorem "Erdos563Struct.F_gt_of_constant_of_not_dvd" \
+  --theorem "Erdos563Struct.five_le_F" \
+  --theorem "Erdos563Struct.six_le_F" \
+  --theorem "Erdos563Struct.seven_le_F" \
+  --theorem "Erdos563Struct.eight_le_F" \
+  --theorem "Erdos563Struct.edgeCount_in_propagated_window" \
+  --theorem "Erdos563Struct.F_gt_of_window_dead" \
+  --theorem "Erdos563Struct.seven_le_F_of_two_fifths" \
+  --theorem "Erdos563Struct.eleven_le_F" \
+  --theorem "Erdos563Struct.thirteen_le_F" \
+  --theorem "Erdos563Struct.seventeen_le_F" \
+  --theorem "Erdos563Struct.twentythree_le_F" \
+  --theorem "Erdos563Struct.erdos_563_propagation_bounds" \
+  --theorem "Erdos563Struct.es_aux" \
+  --theorem "Erdos563Struct.four_le_F_ramsey" \
+  --theorem "Erdos563Struct.card_lt_pow_of_hasBalancedSubsets" \
+  --theorem "Erdos563Struct.F_gt_log" \
+  --theorem "Erdos563Struct.hasBalancedSubsets_zero_iff" \
+  --theorem "Erdos563Struct.four_le_F" \
+  --theorem "Erdos563Struct.F_eight_bounds" \
+  --theorem "Erdos563Struct.erdos_563_exact_small_values"
+echo "PASS: the gate accepted the 176 declarations (142 theorems of the proof files, 2 bridge theorems, 32 public theorems)"
+
+echo "== 5. the check programs: self-tests, the exact small values for 3 <= n <= 8, chunk independence, the propagation observation"
+rc=0
+python3 -B tools/erdos563_finite_values.py --self-test > "$tmp/selftest.txt" 2>&1 || rc=$?
+[ "$rc" -eq 10 ] && grep -q "planted violations caught: 8 of 8; controls passed: 8 of 8" "$tmp/selftest.txt" \
+  || { cat "$tmp/selftest.txt"; fail "the self-test of erdos563_finite_values.py (exit $rc)"; }
+[ "$(grep -c '^VIOLATION' "$tmp/selftest.txt")" -eq 8 ] || fail "the self-test did not report 8 planted violations"
+echo "PASS: the self-test of erdos563_finite_values.py rejects its 8 planted violations, 8 controls pass"
+python3 -B tools/erdos563_finite_values.py --range --max-n 8 --full-python 7 --procs 4 > "$tmp/range8.txt" 2>/dev/null
+cmp "$tmp/range8.txt" data/e563_range_n8.txt
+echo "PASS: the exact small values of F(n, alpha) for 3 <= n <= 8 (every colouring of K_n enumerated; the C enumerator cross-checked by pure Python up to n = 7) reproduce data/e563_range_n8.txt byte for byte"
+python3 -B tools/erdos563_finite_values.py --range --max-n 7 --full-python 6 --procs 1 > "$tmp/range7_p1.txt" 2>/dev/null
+python3 -B tools/erdos563_finite_values.py --range --max-n 7 --full-python 6 --procs 3 > "$tmp/range7_p3.txt" 2>/dev/null
+cmp "$tmp/range7_p1.txt" "$tmp/range7_p3.txt"
+cmp "$tmp/range7_p1.txt" data/e563_range_n7.txt
+echo "PASS: the output does not depend on the number of chunks (--procs 1 and 3 byte-identical; data/e563_range_n7.txt reproduced)"
+rc=0
+python3 -B tools/e563_scaling_observation.py --self-test > "$tmp/scaling_selftest.txt" 2>&1 || rc=$?
+[ "$rc" -eq 10 ] && grep -q "planted violations caught: 1 of 1; controls passed: 1 of 1" "$tmp/scaling_selftest.txt" \
+  || { cat "$tmp/scaling_selftest.txt"; fail "the self-test of e563_scaling_observation.py (exit $rc)"; }
+echo "PASS: the self-test of e563_scaling_observation.py rejects its planted violation"
+python3 -B tools/e563_scaling_observation.py --range > "$tmp/scaling.txt" 2>/dev/null
+cmp "$tmp/scaling.txt" data/e563_scaling_observation.txt
+echo "PASS: the finite propagation observation (every odd D with 3 <= D <= 399) reproduces data/e563_scaling_observation.txt; it is an observation, not a theorem"
+
+echo "== 6. SHA256SUMS lists every file of the repository with its digest"
+python3 -I -B - <<'PY'
+import hashlib, os, sys
+listed = {}
+for line in open("SHA256SUMS", encoding="utf-8"):
+    h, rel = line.split(None, 1)
+    listed[rel.strip()] = h
+on_disk = []
+for dp, dns, fns in os.walk("."):
+    dns[:] = [d for d in dns if d not in (".git", ".lake", "__pycache__")]
+    for fn in fns:
+        rel = os.path.relpath(os.path.join(dp, fn), ".")
+        if rel != "SHA256SUMS" and fn != ".DS_Store":
+            on_disk.append(rel)
+missing = sorted(set(on_disk) - set(listed))
+extra = sorted(set(listed) - set(on_disk))
+bad = [rel for rel, h in listed.items() if os.path.isfile(rel) and hashlib.sha256(open(rel, "rb").read()).hexdigest() != h]
+if missing or extra or bad:
+    sys.exit("FAIL: SHA256SUMS: missing %s, extra %s, wrong digest %s" % (missing, extra, bad))
+print("PASS: every digest in SHA256SUMS matches and it lists all %d files of the repository" % len(on_disk))
+PY
+
+echo "RESULT: PASS"

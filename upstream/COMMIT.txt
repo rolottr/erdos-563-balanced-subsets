@@ -1,0 +1,4 @@
+google-deepmind/formal-conjectures 6fbb54f24ccc2e64dcfaffc28c58950e377110d2
+(last commit touching FormalConjectures/ErdosProblems/563.lean, 2026-09-18T14:37:39Z)
+The file FormalConjectures-ErdosProblems-563.lean.txt is that file byte for byte; it is byte-identical on
+main, re-checked on 2026-12-22.  SHA-256 55c7079ddffc9d5349aa5aa2d9d73ae2890422fd8ad79aee4e6b0ad9f3d028e3

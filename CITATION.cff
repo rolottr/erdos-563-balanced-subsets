@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Erdős Problem #563 (Balanced 2-Colourings of K_n): Structural Bounds for F(n, alpha), Exact Values for n <= 8 and Five Explicit Lower Bounds, Lean 4 Proofs"
+type: software
+version: "0.1.0"
+date-released: "2026-12-22"
+license: "Apache-2.0"
+repository-code: "https://github.com/rolottr/erdos-563-balanced-subsets"
+authors:
+  - given-names: "Nicolas Fernando"
+    family-names: "Martini"
+    email: "nmartini.dev@gmail.com"
+    alias: "rolottr"
+abstract: >-
+  Lean 4 kernel-verified partial results on Erdős Problem #563, which asks whether F(n, alpha), the
+  least m such that some red-blue colouring of the edges of K_n has more than alpha binom(|X|, 2)
+  edges of each colour inside every vertex set X of at least m vertices, is asymptotic to c_alpha
+  log n for every 0 <= alpha < 1/2; the problem remains open and is not touched here. Proved in
+  Lean 4 (Lean and Mathlib v4.37.0, module system), with the standard axioms only: heredity (only
+  the m-sets matter), the exact criterion for the vacuous value F(n, alpha) = n + 1 (the jump at
+  alpha = 1/2 or at 1/2 - 1/(2 binom n 2)), the plateau at alpha = 0, monotonicity in alpha, the
+  integrality, constant-count and window-propagation obstructions, five explicit finite lower bounds
+  (F(n, alpha) >= 7, 11, 13, 17, 23 for n >= 10, 14, 22, 30, 42 at stated alpha thresholds; the
+  Ramsey bound gives 5 there), the exact values of F(n, alpha) for all 3 <= n <= 8 on the five
+  intervals of [0, 1/2) (thirty cells: twenty-nine exact, one bracket 6 <= F(8, alpha) <= 7), and
+  the classical lower bound log n / log 4 < F(n, alpha) from Erdős-Szekeres. Also included are the
+  exhaustive check programs (C and Python) that compute the small values and record a finite
+  observation on the propagation threshold, which is not a theorem. No lower bound with a general
+  dependence on alpha is claimed; the classical Omega((1 - 2 alpha)^-2) discrepancy bound is cited
+  as the stronger asymptotic comparison.
+keywords:
+  - Erdős problems
+  - Erdős #563
+  - Lean 4
+  - Mathlib
+  - Ramsey theory
+  - graph discrepancy
+  - combinatorics

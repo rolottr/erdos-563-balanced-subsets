@@ -1,0 +1,57 @@
+Erdos #563: exact finite values of F(n, alpha); exact rational arithmetic; C enumerator e563_profiles.c (Gray code), cross-checked by pure Python up to n = 7
+n=3: colourings=2^3 distinct_profiles=4 profiles_sha256=e034c9ad168d3112 plateau F(n,alpha)=F(n,0) up to alpha=1/3 (open)
+  F(3,alpha) = 3 for alpha in [0/1, 1/3)
+  F(3,alpha) = 4 for alpha in [1/3, 1/2)
+  witness for alpha >= 0/1: mask=1 red edges=[(0, 1)]
+  witness for alpha >= 1/3: mask=0 red edges=[]
+n=4: colourings=2^6 distinct_profiles=11 profiles_sha256=62433238c960dfd6 plateau F(n,alpha)=F(n,0) up to alpha=1/3 (open)
+  F(4,alpha) = 3 for alpha in [0/1, 1/3)
+  F(4,alpha) = 4 for alpha in [1/3, 1/2)
+  witness for alpha >= 0/1: mask=12 red edges=[(0, 3), (1, 2)]
+  witness for alpha >= 1/3: mask=7 red edges=[(0, 1), (0, 2), (0, 3)]
+n=5: colourings=2^10 distinct_profiles=34 profiles_sha256=0ad7f10b6c8395d3 plateau F(n,alpha)=F(n,0) up to alpha=1/3 (open)
+  F(5,alpha) = 3 for alpha in [0/1, 1/3)
+  F(5,alpha) = 4 for alpha in [1/3, 1/2)
+  witness for alpha >= 0/1: mask=220 red edges=[(0, 3), (0, 4), (1, 2), (1, 4), (2, 3)]
+  witness for alpha >= 1/3: mask=220 red edges=[(0, 3), (0, 4), (1, 2), (1, 4), (2, 3)]
+n=6: colourings=2^15 distinct_profiles=140 profiles_sha256=4fa51cbaeddd8d15 plateau F(n,alpha)=F(n,0) up to alpha=1/3 (open)
+  F(6,alpha) = 4 for alpha in [0/1, 1/3)
+  F(6,alpha) = 5 for alpha in [1/3, 2/5)
+  F(6,alpha) = 6 for alpha in [2/5, 7/15)
+  F(6,alpha) = 7 for alpha in [7/15, 1/2)
+  witness for alpha >= 0/1: mask=774 red edges=[(0, 2), (0, 3), (1, 5), (2, 3)]
+  witness for alpha >= 1/3: mask=510 red edges=[(0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5)]
+  witness for alpha >= 2/5: mask=127 red edges=[(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3)]
+  witness for alpha >= 7/15: mask=0 red edges=[]
+n=7: colourings=2^21 distinct_profiles=676 profiles_sha256=0c0c56147a4a9b7a plateau F(n,alpha)=F(n,0) up to alpha=1/3 (open)
+  F(7,alpha) = 4 for alpha in [0/1, 1/3)
+  F(7,alpha) = 5 for alpha in [1/3, 2/5)
+  F(7,alpha) = 6 for alpha in [2/5, 7/15)
+  F(7,alpha) = 7 for alpha in [7/15, 10/21)
+  F(7,alpha) = 8 for alpha in [10/21, 1/2)
+  witness for alpha >= 0/1: mask=49552 red edges=[(0, 5), (1, 3), (1, 4), (2, 6), (3, 4)]
+  witness for alpha >= 1/3: mask=32700 red edges=[(0, 3), (0, 4), (0, 5), (0, 6), (1, 3), (1, 4), (1, 5), (1, 6), (2, 3), (2, 4), (2, 5), (2, 6)]
+  witness for alpha >= 2/5: mask=57016 red edges=[(0, 4), (0, 5), (0, 6), (1, 3), (1, 5), (1, 6), (2, 3), (2, 4), (2, 6), (3, 4)]
+  witness for alpha >= 7/15: mask=1023 red edges=[(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (1, 2), (1, 3), (1, 4), (1, 5)]
+  witness for alpha >= 10/21: mask=0 red edges=[]
+n=8: colourings=2^28 distinct_profiles=4057 profiles_sha256=c2a8e6a6268f42b2 plateau F(n,alpha)=F(n,0) up to alpha=1/3 (open)
+  F(8,alpha) = 4 for alpha in [0/1, 1/3)
+  F(8,alpha) = 5 for alpha in [1/3, 2/5)
+  F(8,alpha) = 7 for alpha in [2/5, 10/21)
+  F(8,alpha) = 8 for alpha in [10/21, 1/2)
+  witness for alpha >= 0/1: mask=6342724 red edges=[(0, 3), (0, 7), (1, 6), (2, 4), (2, 5), (3, 7), (4, 5)]
+  witness for alpha >= 1/3: mask=4185720 red edges=[(0, 4), (0, 5), (0, 6), (0, 7), (1, 4), (1, 5), (1, 6), (1, 7), (2, 4), (2, 5), (2, 6), (2, 7), (3, 4), (3, 5), (3, 6), (3, 7)]
+  witness for alpha >= 2/5: mask=130044 red edges=[(0, 3), (0, 4), (0, 5), (0, 6), (0, 7), (1, 2), (1, 3), (1, 4), (1, 6), (1, 7), (2, 3), (2, 4), (2, 5), (2, 6)]
+  witness for alpha >= 10/21: mask=16383 red edges=[(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (2, 3)]
+pentagon: n=5 red_edges=5 mask=665 profile(k:min-max)=3:1-2 4:3-3 5:5-5
+two_triangles: n=6 red_edges=6 mask=28707 profile(k:min-max)=3:1-3 4:2-3 5:4-4 6:6-6
+hepta: n=7 red_edges=10 mask=1354085 profile(k:min-max)=3:0-2 4:1-4 5:4-6 6:7-8 7:10-10
+paley17: n=17 red_edges=68 mask=81272118787291329189214408564932256453003 profile(k:min-max)=3:0-3 4:1-5 5:2-8 6:4-11 7:7-14 8:10-18 9:14-22 10:19-26 11:24-31 12:30-36 13:37-41 14:44-47 15:52-53 16:60-60 17:68-68
+n=3: Ramsey margin min_alpha (F - log n/log 4) = 2.207519 (float, informational); plateau witness mask=1 red edges=[(0, 1)]
+n=4: Ramsey margin min_alpha (F - log n/log 4) = 2.000000 (float, informational); plateau witness mask=12 red edges=[(0, 3), (1, 2)]
+n=5: Ramsey margin min_alpha (F - log n/log 4) = 1.839036 (float, informational); plateau witness mask=220 red edges=[(0, 3), (0, 4), (1, 2), (1, 4), (2, 3)]
+n=6: Ramsey margin min_alpha (F - log n/log 4) = 2.707519 (float, informational); plateau witness mask=1940 red edges=[(0, 3), (0, 5), (1, 4), (1, 5), (2, 3), (2, 4)]
+n=7: Ramsey margin min_alpha (F - log n/log 4) = 2.596323 (float, informational); plateau witness mask=112234 red edges=[(0, 2), (0, 4), (0, 6), (1, 2), (1, 5), (1, 6), (2, 4), (2, 5), (3, 4), (3, 5)]
+n=8: Ramsey margin min_alpha (F - log n/log 4) = 2.500000 (float, informational); plateau witness mask=14366420 red edges=[(0, 3), (0, 5), (0, 7), (1, 2), (1, 4), (1, 5), (1, 7), (2, 3), (2, 6), (2, 7), (3, 5), (3, 6), (4, 5), (4, 6)]
+
+outcome: exhausted stated domain (every colouring of K_n enumerated, 3 <= n <= 8); the structured colourings are verified witnesses
