@@ -1,9 +1,12 @@
-# Erdős Problem #563 (Balanced 2-Colourings of Kₙ): Structural Bounds for F(n, α) — Lean 4 Proofs
+# Erdős Problem #563 (Balanced 2-Colourings of Kₙ): Window-Propagation Bounds and the Values of F(n, α) for n ≤ 8 with One Interval Bracketed — Lean 4 Proofs
 
-**Version 0.1.0. Preliminary:** the Lean proofs pass the mechanical gate (kernel, kernel replay, axiom audit) and a
+**Version 0.1.1. Preliminary:** the Lean proofs pass the mechanical gate (kernel, kernel replay, axiom audit) and a
 comparator dry run; the frozen version of the proofs was checked by two independent blind AI reviews (a proof-blind
 statement check and an adversarial review). No human mathematician has reviewed the proofs, and no separate statement
-check was made of the port to Lean `v4.37.0`.
+check was made of the port to Lean `v4.37.0`. Two snapshots are involved: the blind reviews were made on the frozen
+`v4.34.1` source; this repository builds `v4.37.0`, which differs from it by the module-system port and one proof edit
+in `es_aux` (recorded below), and which was checked by the mechanical gate, the comparator and two independent kernels
+only.
 
 [Erdős Problem #563](https://www.erdosproblems.com/563) asks whether, for every $0 \le \alpha < 1/2$, the least $m$
 such that some red-blue colouring of $K_n$ has more than $\alpha\binom{|X|}{2}$ edges of each colour inside every
@@ -13,8 +16,8 @@ settle it and does not touch the asymptotic question.** It contains three things
 1. **Lean 4 proofs, kernel-checked** (`Erdos563/`): structural facts about the function $F(n, \alpha)$ of the
    problem (heredity, the exact criterion for the vacuous value, the plateau at $\alpha = 0$, monotonicity), three
    obstructions, **five explicit finite lower bounds** ($F(n,\alpha) \ge 7, 11, 13, 17, 23$ for
-   $n \ge 10, 14, 22, 30, 42$ at stated thresholds of $\alpha$), **the exact values of $F(n,\alpha)$ for
-   $3 \le n \le 8$** (thirty cells: twenty-nine exact and one bracket), and the classical lower bound
+   $n \ge 10, 14, 22, 30, 42$ at stated thresholds of $\alpha$), **the values of $F(n,\alpha)$ for $3 \le n \le 8$**
+   (thirty cells: twenty-nine exact values and one bracket, $6 \le F(8,\alpha) \le 7$ on $[2/5, 7/15)$), and the classical lower bound
    $\log n / \log 4 < F(n,\alpha)$ proved from scratch. The mathematics is elementary double counting; no new
    mathematics is claimed.
 2. **An exhaustive search** (`tools/`, `data/`): every colouring of $K_n$ for $n \le 8$ enumerated by a C program
@@ -363,11 +366,23 @@ then `lake comparator --config comparator.json` (Linux; prints `Your solution is
   coverage, audit coverage and wording (not of mathematics) found by the first review round and fixed before the
   second version was frozen.
 - **Port to `v4.37.0` and packaging:** GLM 5.4; checked by the same mechanical gate, the textual identity check and
-  the comparator, with no separate statement check of these additions. No statement and no definition changed.
+  the comparator, with no separate statement check and no blind review of these additions: the two reviews cover the
+  `v4.34.1` snapshot. No statement and no definition changed.
   **One proof edit:** the unused-tactic linter of Mathlib `v4.37.0` reports a dead branch of `es_aux` (a `first`
   alternative that never applies, with the `have` it was the only user of); the dead branch was removed and the
-  kernel checks the edited proof. Undoing the module headers, the `@[expose] public section` lines, the four
-  docstring paths, the `*_thm` names and this edit gives the frozen files byte for byte.
+  kernel checks the edited proof. Undoing the module headers, the `@[expose] public section` lines, the `*_thm`
+  names, the five doc-comment edits (three private paths rewritten to the public layout, one added commit note, one
+  wording change) and this edit gives the frozen files byte for byte.
+- **Version 0.1.1** (2026-12-22): metadata only, after the editorial review of the first registry submission, which
+  passed the mechanical verification and the research-interest check and asked for three changes, none of them in
+  Lean. (1) The provenance record of `formalization.yaml` is now source-based: the heredity lemma, the exact table
+  values and the Erdős–Szekeres bound are cited to their earlier sources (the working report of 27 July 2026, the two
+  submissions of 21 December 2026, Erdős–Szekeres 1935) with the relationship `independently-proves`, and the
+  window-propagation bounds together with the `n = 8` bracket are described in a provenance entry of their own; the
+  package-wide `original-proof` entry is gone. (2) The automation metadata lists every edit that turns the reviewed
+  source into the shipped source (the `es_aux` proof edit included, and the doc-comment edits exactly), and
+  distinguishes the blind-reviewed `v4.34.1` snapshot from the shipped, mechanically checked `v4.37.0` build. (3) The title no longer reads as a complete exact determination for `n ≤ 8`.
+  No Lean file, no comparator configuration and no statement changed; the tag `v0.1.0` is untouched.
 
 ## Licence
 
