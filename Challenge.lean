@@ -12,7 +12,7 @@ of google-deepmind/formal-conjectures the open statement is `erdos_563`, over th
 `Erdos563.HasBalancedSubsets` and `Erdos563.F` (commit `6fbb54f24ccc2e64dcfaffc28c58950e377110d2`, the last one that touched the file).
 **The problem is open and is not claimed here.**
 
-This file states thirty-two theorems of the repository, each left as a `sorry` hole here and proved in
+This file states forty-four theorems of the repository, each left as a `sorry` hole here and proved in
 `Solution.lean`. The definitions they mention are copied word for word from the project files
 (`HasBalancedSubsets`, `F`, `edgeCount`, `BalancedCard` from `Erdos563/Definitions.lean`; `winLo`, `winHi`
 from `Erdos563/Propagation.lean`), so that this file depends on Mathlib only; `HasBalancedSubsets` and
@@ -31,12 +31,23 @@ some 2-colouring of `K_n` has `α binom |X| 2 < e(X) < (1 - α) binom |X| 2` for
   `eight_le_F`, and the five bounds `seven_le_F_of_two_fifths`, `eleven_le_F`, `thirteen_le_F`,
   `seventeen_le_F`, `twentythree_le_F` (`erdos_563_propagation_bounds`).
 * The table for `n ≤ 8`: `erdos_563_exact_small_values` (thirty cells, twenty-nine exact) and the
-  bracket `F_eight_bounds` (`6 ≤ F(8, α) ≤ 7` on `[2/5, 7/15)`).
+  bracket `F_eight_bounds` (`6 ≤ F(8, α) ≤ 7` on `[2/5, 7/15)`); since v0.2.0 also the closed cell
+  `F_eight_seven_of_two_fifths` (`F(8, α) = 7` there), `7 ≤ F(8, α)` for `α ≥ 2/5` (`seven_le_F_eight`)
+  and the complete table `erdos_563_exact_small_values_complete` (thirty exact cells).
+* The uniform window-death theorem (v0.2.0): for every odd `D = 2k + 1` the symmetric window
+  `[k² + k + 1, k² + 2k]` of size `D + 1` has the closed forms `winLo_symmetric`, `winHi_symmetric`, is
+  non-empty below the size `2D` (`symmetric_window_alive`) and empty there (`symmetric_window_death`); hence
+  `D + 2 ≤ F(n, α)` for `n ≥ 2D`, `α ≥ (D - 1)/(2D)` (`F_ge_of_symmetric_window`), in closed form
+  `2⌊(1 - α)/(1 - 2α)⌋ + 1 ≤ F(n, α)` for `n ≥ 4⌊(1 - α)/(1 - 2α)⌋ - 2` (`F_ge_of_floor`,
+  `F_ge_of_floor_exact`), above the Ramsey bound (`symmetric_window_beats_ramsey`).  Five of these
+  statements are bundled in `erdos_563_uniform_window_bound`: the death, the non-emptiness below
+  the size `2D`, the bound in `D`, the bound `F_ge_of_floor` with the parameter `k'` free, and the
+  Ramsey comparison; the two closed forms and `F_ge_of_floor_exact` are stated separately.
 * Erdős–Szekeres `es_aux`, `card_lt_pow_of_hasBalancedSubsets`, and `F_gt_log` (`log n / log 4 < F(n, α)`);
   `hasBalancedSubsets_zero_iff` (`F(n, 0)` and Ramsey numbers).
 
-Not claimed: the asymptotic statement `erdos_563`, any upper bound of order `log n`, any lower bound with
-a general dependence on `α`, and the exact value of `F(8, α)` on `[2/5, 7/15)`.
+Not claimed: the asymptotic statement `erdos_563`, any upper bound of order `log n`, and any lower bound
+with a dependence on `α` beyond the family `D + 2 ≤ F(n, α)` above.
 -/
 
 @[expose] public section
@@ -292,6 +303,94 @@ theorem erdos_563_exact_small_values :
   sorry
 
 end Table
+
+section Symmetric
+
+variable {n : ℕ} {α : ℝ}
+
+/-- The statement of `winLo_symmetric_thm` (`Erdos563/Symmetric.lean`), copied word for word. -/
+theorem winLo_symmetric (k i : ℕ) (hi : i + 2 ≤ 2 * k + 2) :
+    2 * winLo (2 * k + 2) (k * k + k + 1) i + k = (2 * k + 2 + i).choose 2 + i / 2 + 1 := by
+  sorry
+
+/-- The statement of `winHi_symmetric_thm` (`Erdos563/Symmetric.lean`), copied word for word. -/
+theorem winHi_symmetric (k i : ℕ) (hi : i + 2 ≤ 2 * k + 2) :
+    2 * winHi (2 * k + 2) (k * k + 2 * k) i + i / 2 + 1 = (2 * k + 2 + i).choose 2 + k := by
+  sorry
+
+/-- The statement of `symmetric_window_alive_thm` (`Erdos563/Symmetric.lean`), copied word for word. -/
+theorem symmetric_window_alive (k i : ℕ) (hi : i + 1 ≤ 2 * k) :
+    winLo (2 * k + 2) (k * k + k + 1) i ≤ winHi (2 * k + 2) (k * k + 2 * k) i := by
+  sorry
+
+/-- The statement of `symmetric_window_death_thm` (`Erdos563/Symmetric.lean`), copied word for word. -/
+theorem symmetric_window_death (k : ℕ) :
+    winHi (2 * k + 2) (k * k + 2 * k) (2 * k) + 1 = winLo (2 * k + 2) (k * k + k + 1) (2 * k) := by
+  sorry
+
+/-- The statement of `F_ge_of_symmetric_window_thm` (`Erdos563/Symmetric.lean`), copied word for word. -/
+theorem F_ge_of_symmetric_window (k : ℕ) (hα : (k : ℝ) / (2 * k + 1) ≤ α) (hn : 4 * k + 2 ≤ n) :
+    2 * k + 3 ≤ F n α := by
+  sorry
+
+/-- The statement of `F_ge_of_floor_thm` (`Erdos563/Symmetric.lean`), copied word for word. -/
+theorem F_ge_of_floor (hα : α < 1 / 2) (k' : ℕ) (hk' : (k' : ℝ) ≤ (1 - α) / (1 - 2 * α))
+    (hn : 4 * k' - 2 ≤ n) : 2 * k' + 1 ≤ F n α := by
+  sorry
+
+/-- The statement of `F_ge_of_floor_exact_thm` (`Erdos563/Symmetric.lean`), copied word for word. -/
+theorem F_ge_of_floor_exact (hα : α < 1 / 2)
+    (hn : 4 * Nat.floor ((1 - α) / (1 - 2 * α)) - 2 ≤ n) :
+    2 * Nat.floor ((1 - α) / (1 - 2 * α)) + 1 ≤ F n α := by
+  sorry
+
+/-- The statement of `symmetric_window_beats_ramsey_thm` (`Erdos563/Symmetric.lean`), copied word for
+word. -/
+theorem symmetric_window_beats_ramsey (k : ℕ) : Real.log (4 * k + 2) / Real.log 4 < 2 * k + 1 := by
+  sorry
+
+/-- The statement of `erdos_563_uniform_window_bound_thm` (`Erdos563/Symmetric.lean`), copied word for
+word. -/
+theorem erdos_563_uniform_window_bound :
+    (∀ k : ℕ, winHi (2 * k + 2) (k * k + 2 * k) (2 * k) + 1 = winLo (2 * k + 2) (k * k + k + 1) (2 * k)) ∧
+      (∀ (k : ℕ) (i : ℕ), i + 1 ≤ 2 * k →
+        winLo (2 * k + 2) (k * k + k + 1) i ≤ winHi (2 * k + 2) (k * k + 2 * k) i) ∧
+      (∀ (k : ℕ) (n : ℕ), 4 * k + 2 ≤ n → ∀ α : ℝ, (k : ℝ) / (2 * k + 1) ≤ α → 2 * k + 3 ≤ F n α) ∧
+      (∀ n : ℕ, ∀ α : ℝ, α < 1 / 2 → ∀ k' : ℕ, (k' : ℝ) ≤ (1 - α) / (1 - 2 * α) →
+        4 * k' - 2 ≤ n → 2 * k' + 1 ≤ F n α) ∧
+      (∀ k : ℕ, Real.log (4 * k + 2) / Real.log 4 < 2 * k + 1) := by
+  sorry
+
+end Symmetric
+
+section Eight
+
+variable {n : ℕ} {α : ℝ}
+
+/-- The statement of `seven_le_F_eight_thm` (`Erdos563/Eight.lean`), copied word for word. -/
+theorem seven_le_F_eight (hα : 2 / 5 ≤ α) : 7 ≤ F 8 α := by
+  sorry
+
+/-- The statement of `F_eight_seven_of_two_fifths_thm` (`Erdos563/Eight.lean`), copied word for word. -/
+theorem F_eight_seven_of_two_fifths (hα : 2 / 5 ≤ α) (hα' : α < 7 / 15) : F 8 α = 7 := by
+  sorry
+
+/-- The statement of `erdos_563_exact_small_values_complete_thm` (`Erdos563/Eight.lean`), copied word for
+word. -/
+theorem erdos_563_exact_small_values_complete :
+    (∀ α : ℝ, 0 ≤ α → α < 1 / 3 → F 3 α = 3 ∧ F 4 α = 3 ∧ F 5 α = 3 ∧ F 6 α = 4 ∧
+      F 7 α = 4 ∧ F 8 α = 4) ∧
+    (∀ α : ℝ, 1 / 3 ≤ α → α < 2 / 5 → F 3 α = 4 ∧ F 4 α = 4 ∧ F 5 α = 4 ∧ F 6 α = 5 ∧
+      F 7 α = 5 ∧ F 8 α = 5) ∧
+    (∀ α : ℝ, 2 / 5 ≤ α → α < 7 / 15 → F 3 α = 4 ∧ F 4 α = 4 ∧ F 5 α = 4 ∧ F 6 α = 6 ∧
+      F 7 α = 6 ∧ F 8 α = 7) ∧
+    (∀ α : ℝ, 7 / 15 ≤ α → α < 10 / 21 → F 3 α = 4 ∧ F 4 α = 4 ∧ F 5 α = 4 ∧ F 6 α = 7 ∧
+      F 7 α = 7 ∧ F 8 α = 7) ∧
+    (∀ α : ℝ, 10 / 21 ≤ α → α < 1 / 2 → F 3 α = 4 ∧ F 4 α = 4 ∧ F 5 α = 4 ∧ F 6 α = 7 ∧
+      F 7 α = 8 ∧ F 8 α = 8) := by
+  sorry
+
+end Eight
 
 end Erdos563Struct
 

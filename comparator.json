@@ -33,7 +33,19 @@
     "Erdos563Struct.hasBalancedSubsets_zero_iff",
     "Erdos563Struct.four_le_F",
     "Erdos563Struct.F_eight_bounds",
-    "Erdos563Struct.erdos_563_exact_small_values"
+    "Erdos563Struct.erdos_563_exact_small_values",
+    "Erdos563Struct.winLo_symmetric",
+    "Erdos563Struct.winHi_symmetric",
+    "Erdos563Struct.symmetric_window_alive",
+    "Erdos563Struct.symmetric_window_death",
+    "Erdos563Struct.F_ge_of_symmetric_window",
+    "Erdos563Struct.F_ge_of_floor",
+    "Erdos563Struct.F_ge_of_floor_exact",
+    "Erdos563Struct.symmetric_window_beats_ramsey",
+    "Erdos563Struct.erdos_563_uniform_window_bound",
+    "Erdos563Struct.seven_le_F_eight",
+    "Erdos563Struct.F_eight_seven_of_two_fifths",
+    "Erdos563Struct.erdos_563_exact_small_values_complete"
   ],
   "permitted_axioms": [
     "propext",

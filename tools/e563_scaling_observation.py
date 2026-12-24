@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Observation behind the scaling remark (Erdos #563).  NOT a theorem and NOT a Lean claim.
+"""Finite check of the recursion behind the uniform window-death theorem (Erdos #563).
+
+Since v0.2.0 the observation below is a theorem for every odd D, proved in Lean
+(Erdos563/Symmetric.lean: winLo_symmetric_thm, winHi_symmetric_thm, symmetric_window_alive_thm,
+symmetric_window_death_thm, erdos_563_uniform_window_bound_thm).  This script stays as the exact finite
+check of the same recursion on [3, 399] that the v0.1.1 record kept; the Lean proof does not use it.
 
 For an odd integer D let alpha = (D - 1) / (2 D), so 1 - 2 alpha = 1 / D, and let m = D + 1.
 The alpha-window of size m is the set of integers e with alpha * C(m,2) < e < (1 - alpha) * C(m,2).
@@ -11,8 +16,8 @@ Observed, with exact rational arithmetic and the recursion of erdos563_finite_va
 at size j = 2 D.  At these points the window-propagation obstruction therefore gives
 F(n, alpha) >= D + 2 = 1 / (1 - 2 alpha) + 2 for n >= 2 D.
 
-This is a finite check on a finite range, printed as an observation.  No general theorem is
-claimed.  Lean has five concrete instances only (D = 5, 15, 21 are three of them).
+This is a finite check on a finite range.  The general statement is the Lean theorem of v0.2.0; the
+v0.1.1 Lean instances (D = 5, 15, 21) are three of its points.
 
 Modes:
   --range      exit 0: the observation holds on [D_MIN, D_MAX]; exit 10: `VIOLATION:` line.
@@ -84,7 +89,8 @@ def run_range(args):
           f"{len(rows)} values; the window of size D + 1 first dies at size 2 D, so the "
           f"propagation obstruction gives F(n, alpha) >= D + 2 for n >= 2 D at "
           f"alpha = (D - 1) / (2 D)")
-    print("outcome: finite observation on a finite range; not a theorem, not formalised")
+    print("outcome: finite check of the recursion on a finite range; the all-odd-D statement is the Lean "
+          "theorem erdos_563_uniform_window_bound (Erdos563/Symmetric.lean)")
     return 0
 
 

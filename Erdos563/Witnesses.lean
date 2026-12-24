@@ -2,6 +2,8 @@ module
 
 public import Erdos563.Table
 public import Erdos563.Ramsey
+public import Erdos563.Symmetric
+public import Erdos563.Eight
 
 /-!
 # Witnesses for Erdős #563: non-vacuity and small values, by `decide`
@@ -118,6 +120,45 @@ example : (7 / 15 : ℝ) * 120 = 56 ∧ (1 - 7 / 15 : ℝ) * 120 = 64 := by norm
 /-- The constant-count obstruction is the first level: the window `[3, 3]` of size `4` dies at
 size `6` (`binom 4 2 * binom 6 2` is not a multiple of `binom 4 2` times an integer edge count). -/
 example : winLo 4 3 2 = 8 ∧ winHi 4 3 2 = 7 := by decide
+
+/-! ### The v0.2.0 additions: the uniform window bound and the last table cell -/
+
+example : (2 / 5 : ℝ) ≤ 7 / 15 ∧ (7 / 15 : ℝ) ≤ 10 / 21 := by norm_num
+
+/-- The hypotheses of `F_ge_of_symmetric_window` hold together (`k = 7`, `α = 7/15`, `n = 30`). -/
+example : ∃ (k n : ℕ) (α : ℝ), 1 ≤ k ∧ (k : ℝ) / (2 * k + 1) ≤ α ∧ 4 * k + 2 ≤ n :=
+  ⟨7, 30, 7 / 15, by norm_num, by norm_num, by norm_num⟩
+
+/-- The hypotheses of `F_ge_of_floor` hold together (`k' = 8`, `α = 7/15`, `n = 30`). -/
+example : ∃ (k' n : ℕ) (α : ℝ), α < 1 / 2 ∧ (k' : ℝ) ≤ (1 - α) / (1 - 2 * α) ∧ 4 * k' - 2 ≤ n :=
+  ⟨8, 30, 7 / 15, by norm_num, by norm_num, by norm_num⟩
+
+/-- The hypotheses of `F_ge_of_floor_exact` hold together (`α = 7/15`, `n = 30`): the parameter that
+the theorem reads off from `α` is `8`. -/
+example : (7 / 15 : ℝ) < 1 / 2 ∧
+    Nat.floor ((1 - 7 / 15 : ℝ) / (1 - 2 * (7 / 15 : ℝ))) = 8 ∧ 4 * 8 - 2 ≤ (30 : ℕ) := by
+  norm_num
+
+/-- The guard of `symmetric_window_alive` holds at the last non-empty size (`k = 7`, `i = 13`: the
+size `16 + 13 = 29`, one below the death size `30`). -/
+example : (13 : ℕ) + 1 ≤ 2 * 7 := by decide
+
+/-- The closed form of `winLo_symmetric` at the instance `seventeen_le_F` (`k = 7`, `i = 14`, size `30`). -/
+example : 2 * winLo 16 57 14 + 7 = (30 : ℕ).choose 2 + 14 / 2 + 1 := by decide
+
+/-- The closed form of `winHi_symmetric` at the instance `twentythree_le_F` (`k = 10`, `i = 19`, size `41`). -/
+example : 2 * winHi 22 120 19 + 19 / 2 + 1 = (41 : ℕ).choose 2 + 10 := by decide
+
+/-- The death of the uniform window at `k = 7` and at `k = 10`, by exactly one. -/
+example : winHi 16 63 14 + 1 = winLo 16 57 14 ∧ winHi 22 120 20 + 1 = winLo 22 111 20 := by decide
+
+/-- `α₀ = 7/15` at `k = 7` and `α₀ = 10/21` at `k = 10`: three of the five propagation instances of v0.1.1
+(`Erdos563/Propagation.lean`) lie on the uniform family, at `D = 5, 15, 21`; the other two v0.1.1 instances on
+it are `three_le_F` and `five_le_F` (`Erdos563/Structural.lean`) at `D = 1, 3`. -/
+example : (7 : ℝ) / 15 = (7 : ℝ) / (2 * 7 + 1) ∧ (10 / 21 : ℝ) = (10 : ℝ) / (2 * 10 + 1) := by norm_num
+
+/-- The window `[7, 8]` of size `6` of the last table cell propagates to `[14, 14]` at size `8`. -/
+example : winLo 6 7 2 = 14 ∧ winHi 6 8 2 = 14 := by decide
 
 end Erdos563Struct
 

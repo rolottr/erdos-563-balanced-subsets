@@ -3,7 +3,9 @@
 This is the statement record of the proofs, written by the author before the blind reviews of 2026-12-22
 and kept as delivered apart from the file paths, the private commit and the status lines. Since the port to
 Lean `v4.37.0` the 32 compared theorems are declared with their public names in `Solution.lean` over backing
-theorems named `*_thm`; the names below are the public ones. No statement changed.
+theorems named `*_thm`; the names below are the public ones. No statement changed. Version 0.2.0 adds
+the statements of `Erdos563/Symmetric.lean` and `Erdos563/Eight.lean` (listed at the end); the statements
+of v0.1.1 are unchanged.
 
 Statement: the theorems of `Erdos563/{Definitions,DoubleCount,Structural,Propagation,Ramsey,Table}.lean`
 of the frozen second version of the proofs. Every one of them is a statement about `Erdos563Struct.F`, a verbatim copy
@@ -25,7 +27,7 @@ upstream file; `scripts/check_statements.py` compares that copy with the vendore
 Before the port, a bridge that also restated the main results with `Erdos563.F` (`*_upstream`) was
 checked against the FormalConjectures package itself.
 The gate (`scripts/lean_gate.py`, run by `verify.sh`): `RESULT: PASS`, standard axioms only, every one of the
-`142` theorems of the proof files, the 2 bridge identities and the 32 public theorems audited
+`173` theorems of the proof files, the 2 bridge identities and the 44 public theorems audited
 (`erdos_563_exact_small_values` and `F_eight_bounds` included).
 
 **The theorem `erdos_563` itself is not proved and nothing here is a claim about it.** The theorems
@@ -120,3 +122,26 @@ checked here; the references are in `prior_work_563.md`.
 The definitions are the upstream definitions (kernel-checked). The statements say what they are
 described to say above, by the author's own back-translation and independently by the blind reviews of
 2026-12-22 (`docs/reviews/`).
+
+## The statements added in version 0.2.0 (`Erdos563/Symmetric.lean`, `Erdos563/Eight.lean`)
+
+Same notation. `D = 2k + 1`, `α₀ = k/(2k + 1) = (D - 1)/(2D)`, `a = k² + k + 1`, `b = k² + 2k` (the `α₀`-window of
+size `D + 1` is `[a, b]`).
+
+| Lean name | Plain statement |
+|---|---|
+| `winLo_symmetric` | for `i ≤ 2k`: `2 · winLo (2k+2) a i + k = C(2k + 2 + i, 2) + i/2 + 1` |
+| `winHi_symmetric` | for `i ≤ 2k`: `2 · winHi (2k+2) b i + i/2 + 1 = C(2k + 2 + i, 2) + k` |
+| `symmetric_window_alive` | for `i ≤ 2k - 1`: `winLo (2k+2) a i ≤ winHi (2k+2) b i` |
+| `symmetric_window_death` | `winHi (2k+2) b (2k) + 1 = winLo (2k+2) a (2k)`: empty at the size `4k + 2 = 2D`, by one |
+| `F_ge_of_symmetric_window` | for `n ≥ 4k + 2` and `α ≥ k/(2k+1)`: `2k + 3 ≤ F n α` |
+| `F_ge_of_floor` | for `α < 1/2`, `k' ≤ (1 - α)/(1 - 2α)` and `n ≥ 4k' - 2`: `2k' + 1 ≤ F n α` |
+| `F_ge_of_floor_exact` | for `α < 1/2` and `n ≥ 4⌊(1 - α)/(1 - 2α)⌋ - 2`: `2⌊(1 - α)/(1 - 2α)⌋ + 1 ≤ F n α` |
+| `symmetric_window_beats_ramsey` | `log(4k + 2) / log 4 < 2k + 1` |
+| `erdos_563_uniform_window_bound` | the five facts above in one conjunction |
+| `seven_le_F_eight` | for `α ≥ 2/5`: `7 ≤ F 8 α` |
+| `F_eight_seven_of_two_fifths` | for `2/5 ≤ α < 7/15`: `F 8 α = 7` |
+| `erdos_563_exact_small_values_complete` | the thirty cells of the table, all exact |
+
+Non-vacuity: `Witnesses.lean` holds the joint satisfiability of the hypotheses (`k = 7`, `α = 7/15`, `n = 30`;
+`k' = 8`) and `decide`-checked values of the closed forms at the instances `D = 15, 21` of v0.1.1.

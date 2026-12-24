@@ -5,14 +5,14 @@ public import Erdos563.Witnesses
 /-!
 # Solution: Erdős Problem #563 (`F(n, α)`, balanced 2-colourings of `K_n`)
 
-Proves the thirty-two theorems stated in `Challenge.lean`. Each proof applies a backing theorem of the
+Proves the forty-four theorems stated in `Challenge.lean`. Each proof applies a backing theorem of the
 project to its arguments: theorems with their `_thm` names in `Erdos563/DoubleCount.lean`,
-`Erdos563/Structural.lean`, `Erdos563/Propagation.lean`, `Erdos563/Ramsey.lean` and `Erdos563/Table.lean`,
+`Erdos563/Structural.lean`, `Erdos563/Propagation.lean`, `Erdos563/Ramsey.lean`, `Erdos563/Table.lean`, `Erdos563/Symmetric.lean` and `Erdos563/Eight.lean`,
 over the definitions `HasBalancedSubsets`, `F`, `edgeCount`, `BalancedCard` (`Erdos563/Definitions.lean`)
 and `winLo`, `winHi` (`Erdos563/Propagation.lean`). The statements are the same as in `Challenge.lean`, and
 the definitions they mention are those of the files whose text `Challenge.lean` copies.
 
-There is no `sorry`, `admit` or `native_decide` in this file or in anything it imports, and the thirty-two
+There is no `sorry`, `admit` or `native_decide` in this file or in anything it imports, and the forty-four
 theorems depend at most on `propext`, `Classical.choice` and `Quot.sound` (`scripts/lean_gate.py` checks
 this out of band). `Erdos563/Upstream.lean` proves by `rfl` that `Erdos563Struct.F` and
 `Erdos563Struct.HasBalancedSubsets` are the upstream definitions. Nothing here decides `erdos_563`.
@@ -255,6 +255,102 @@ theorem erdos_563_exact_small_values :
   erdos_563_exact_small_values_thm
 
 end Table
+
+section Symmetric
+
+variable {n : ℕ} {α : ℝ}
+
+/-- Proved from `winLo_symmetric_thm` (`Erdos563/Symmetric.lean`); the statement is that of
+  `Challenge.lean`. -/
+theorem winLo_symmetric (k i : ℕ) (hi : i + 2 ≤ 2 * k + 2) :
+    2 * winLo (2 * k + 2) (k * k + k + 1) i + k = (2 * k + 2 + i).choose 2 + i / 2 + 1 :=
+  winLo_symmetric_thm k i hi
+
+/-- Proved from `winHi_symmetric_thm` (`Erdos563/Symmetric.lean`); the statement is that of
+  `Challenge.lean`. -/
+theorem winHi_symmetric (k i : ℕ) (hi : i + 2 ≤ 2 * k + 2) :
+    2 * winHi (2 * k + 2) (k * k + 2 * k) i + i / 2 + 1 = (2 * k + 2 + i).choose 2 + k :=
+  winHi_symmetric_thm k i hi
+
+/-- Proved from `symmetric_window_alive_thm` (`Erdos563/Symmetric.lean`); the statement is that of
+  `Challenge.lean`. -/
+theorem symmetric_window_alive (k i : ℕ) (hi : i + 1 ≤ 2 * k) :
+    winLo (2 * k + 2) (k * k + k + 1) i ≤ winHi (2 * k + 2) (k * k + 2 * k) i :=
+  symmetric_window_alive_thm k i hi
+
+/-- Proved from `symmetric_window_death_thm` (`Erdos563/Symmetric.lean`); the statement is that of
+  `Challenge.lean`. -/
+theorem symmetric_window_death (k : ℕ) :
+    winHi (2 * k + 2) (k * k + 2 * k) (2 * k) + 1 = winLo (2 * k + 2) (k * k + k + 1) (2 * k) :=
+  symmetric_window_death_thm k
+
+/-- Proved from `F_ge_of_symmetric_window_thm` (`Erdos563/Symmetric.lean`); the statement is that of
+  `Challenge.lean`. -/
+theorem F_ge_of_symmetric_window (k : ℕ) (hα : (k : ℝ) / (2 * k + 1) ≤ α) (hn : 4 * k + 2 ≤ n) :
+    2 * k + 3 ≤ F n α :=
+  F_ge_of_symmetric_window_thm k hα hn
+
+/-- Proved from `F_ge_of_floor_thm` (`Erdos563/Symmetric.lean`); the statement is that of
+  `Challenge.lean`. -/
+theorem F_ge_of_floor (hα : α < 1 / 2) (k' : ℕ) (hk' : (k' : ℝ) ≤ (1 - α) / (1 - 2 * α))
+    (hn : 4 * k' - 2 ≤ n) : 2 * k' + 1 ≤ F n α :=
+  F_ge_of_floor_thm hα k' hk' hn
+
+/-- Proved from `F_ge_of_floor_exact_thm` (`Erdos563/Symmetric.lean`); the statement is that of
+  `Challenge.lean`. -/
+theorem F_ge_of_floor_exact (hα : α < 1 / 2)
+    (hn : 4 * Nat.floor ((1 - α) / (1 - 2 * α)) - 2 ≤ n) :
+    2 * Nat.floor ((1 - α) / (1 - 2 * α)) + 1 ≤ F n α :=
+  F_ge_of_floor_exact_thm hα hn
+
+/-- Proved from `symmetric_window_beats_ramsey_thm` (`Erdos563/Symmetric.lean`); the statement is that of
+  `Challenge.lean`. -/
+theorem symmetric_window_beats_ramsey (k : ℕ) : Real.log (4 * k + 2) / Real.log 4 < 2 * k + 1 :=
+  symmetric_window_beats_ramsey_thm k
+
+/-- Proved from `erdos_563_uniform_window_bound_thm` (`Erdos563/Symmetric.lean`); the statement is that of
+  `Challenge.lean`. -/
+theorem erdos_563_uniform_window_bound :
+    (∀ k : ℕ, winHi (2 * k + 2) (k * k + 2 * k) (2 * k) + 1 = winLo (2 * k + 2) (k * k + k + 1) (2 * k)) ∧
+      (∀ (k : ℕ) (i : ℕ), i + 1 ≤ 2 * k →
+        winLo (2 * k + 2) (k * k + k + 1) i ≤ winHi (2 * k + 2) (k * k + 2 * k) i) ∧
+      (∀ (k : ℕ) (n : ℕ), 4 * k + 2 ≤ n → ∀ α : ℝ, (k : ℝ) / (2 * k + 1) ≤ α → 2 * k + 3 ≤ F n α) ∧
+      (∀ n : ℕ, ∀ α : ℝ, α < 1 / 2 → ∀ k' : ℕ, (k' : ℝ) ≤ (1 - α) / (1 - 2 * α) →
+        4 * k' - 2 ≤ n → 2 * k' + 1 ≤ F n α) ∧
+      (∀ k : ℕ, Real.log (4 * k + 2) / Real.log 4 < 2 * k + 1) :=
+  erdos_563_uniform_window_bound_thm
+
+end Symmetric
+
+section Eight
+
+variable {n : ℕ} {α : ℝ}
+
+/-- Proved from `seven_le_F_eight_thm` (`Erdos563/Eight.lean`); the statement is that of `Challenge.lean`. -/
+theorem seven_le_F_eight (hα : 2 / 5 ≤ α) : 7 ≤ F 8 α :=
+  seven_le_F_eight_thm hα
+
+/-- Proved from `F_eight_seven_of_two_fifths_thm` (`Erdos563/Eight.lean`); the statement is that of
+  `Challenge.lean`. -/
+theorem F_eight_seven_of_two_fifths (hα : 2 / 5 ≤ α) (hα' : α < 7 / 15) : F 8 α = 7 :=
+  F_eight_seven_of_two_fifths_thm hα hα'
+
+/-- Proved from `erdos_563_exact_small_values_complete_thm` (`Erdos563/Eight.lean`); the statement is that of
+  `Challenge.lean`. -/
+theorem erdos_563_exact_small_values_complete :
+    (∀ α : ℝ, 0 ≤ α → α < 1 / 3 → F 3 α = 3 ∧ F 4 α = 3 ∧ F 5 α = 3 ∧ F 6 α = 4 ∧
+      F 7 α = 4 ∧ F 8 α = 4) ∧
+    (∀ α : ℝ, 1 / 3 ≤ α → α < 2 / 5 → F 3 α = 4 ∧ F 4 α = 4 ∧ F 5 α = 4 ∧ F 6 α = 5 ∧
+      F 7 α = 5 ∧ F 8 α = 5) ∧
+    (∀ α : ℝ, 2 / 5 ≤ α → α < 7 / 15 → F 3 α = 4 ∧ F 4 α = 4 ∧ F 5 α = 4 ∧ F 6 α = 6 ∧
+      F 7 α = 6 ∧ F 8 α = 7) ∧
+    (∀ α : ℝ, 7 / 15 ≤ α → α < 10 / 21 → F 3 α = 4 ∧ F 4 α = 4 ∧ F 5 α = 4 ∧ F 6 α = 7 ∧
+      F 7 α = 7 ∧ F 8 α = 7) ∧
+    (∀ α : ℝ, 10 / 21 ≤ α → α < 1 / 2 → F 3 α = 4 ∧ F 4 α = 4 ∧ F 5 α = 4 ∧ F 6 α = 7 ∧
+      F 7 α = 8 ∧ F 8 α = 8) :=
+  erdos_563_exact_small_values_complete_thm
+
+end Eight
 
 end Erdos563Struct
 

@@ -1,0 +1,13 @@
+PASS: A1 the alpha0-window of size D + 1 is [(D^2+3)/4, (D^2+2D-3)/4], k integers, symmetric, for every odd D with 3 <= D <= 399
+PASS: A2 winLo / winHi equal the closed forms for 1 <= k <= 199 and 0 <= i <= 2k (39800 recursion steps)
+PASS: A3 first death at step 2k (size 4k+2) by the recursion for k <= 199 and by the closed forms for k up to 1000000
+PASS: A4 10 polynomial identities in (k, t) and 8 linear facts on the domain k >= 1, 0 <= t <= k - 1 (exact)
+PASS: A5 F_gt_of_window_dead applies at j = 4k+2 for every odd D with 3 <= D <= 399
+PASS: A6 4^(k+1) > 4k+2 for 1 <= k <= 400 and by induction; margins (2k+3) - log_4(4k+2): k=1: 3.708, k=2: 5.339, k=5: 10.770, k=10: 20.304, k=100: 198.674
+PASS: A7 the floor corollary on 2192 reduced fractions in [0, 1/2) with q <= 120 and on the corners alpha = k/(2k+1)
+PASS: B1 the window [7,8] of size 6 propagates to [10,11] at size 7 and [14,14] at size 8
+PASS: B2 handshake on all 32768 graphs on 6 vertices, pair identity on every 8th graph, both recomputed from the edge list
+PASS: B3 labelled graphs with all 6-sets in [7,8]: 12870 on 6 vertices, 11340 on 7, 0 on 8 (exhaustive hereditary search, fast tests replayed by slow ones)
+PASS: B4 the recorded v0.1.1 cell [2/5, 10/21) -> 7 and the brute force on K_6 {'1/3': 5, '2/5': 6, '7/15': 7} agree with the claims
+outcome: exhausted stated domain for A1-A3, A5-A7 and B1-B4; exact symbolic certificate for A4; the proofs are the Lean kernels'
+VIOLATION: 0

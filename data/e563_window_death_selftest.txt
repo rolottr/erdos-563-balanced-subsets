@@ -1,0 +1,27 @@
+VIOLATION: A2 closed form off by one on the odd branch: A2 k=1 i=1: recursion [5, 5], closed form [6, 5]
+CONTROL_OK A2 closed form off by one on the odd branch
+VIOLATION: A3 death claimed one step early (2k - 1): A3 k=1: the window of size 4 first dies at step 2, claimed 1
+CONTROL_OK A3 death claimed one step early (2k - 1)
+VIOLATION: A4 remainder 2t instead of k + 3t + 1: A4: `E1 even step winLo` is not a polynomial identity in (k, t)
+CONTROL_OK A4 remainder 2t instead of k + 3t + 1
+VIOLATION: A5 alpha0 = (k+1)/(2k+1): A5 k=1: alpha*C(m,2) = 4 and (1-alpha)*C(m,2) = 2, claimed 2 and 4
+CONTROL_OK A5 alpha0 = (k+1)/(2k+1)
+VIOLATION: A6 Ramsey limit 8k + 8: A6 k=1: 4^(k+1) = 16 is not above 16
+CONTROL_OK A6 Ramsey limit 8k + 8
+VIOLATION: A7 k' shifted down by one: A7 alpha=1/3: alpha is not below x/(2x + 1) = 1/3 for x = 1: the parameter is not the exact one
+CONTROL_OK A7 k' shifted down by one
+VIOLATION: A1 window widened to [a, b+1]: A1 k=1 (D=3): alpha0-window of size 4 is [3, 3] with 1 integers, claimed [3, 4] with 2
+CONTROL_OK A1 window widened to [a, b+1]
+VIOLATION: B1 propagation claimed [9,12] and [13,15]: B1: propagation of [7, 8] gives (10, 11, 14, 14), claimed (9, 12, 13, 15)
+CONTROL_OK B1 propagation claimed [9,12] and [13,15]
+VIOLATION: B2 handshake with a factor 3: B2: handshake planted variant at mask 0
+CONTROL_OK B2 handshake with a factor 3
+VIOLATION: B2 pair identity with one extra neighbour: B2: e(V) - e(V \ 0) = 0 but |N(u) cap V| = 1 at mask 0
+CONTROL_OK B2 pair identity with one extra neighbour
+VIOLATION: B3 no 8-vertex graph with all 6-sets in [7,9]: B3: 424795 graphs on 8 vertices have all 6-sets in [7, 9] (claimed none)
+CONTROL_OK B3 no 8-vertex graph with all 6-sets in [7,9]
+VIOLATION: B3 no 7-vertex graph with all 6-sets in [7,8]: B3: 11340 graphs on 7 vertices have all 6-sets in [7, 8] (claimed none)
+CONTROL_OK B3 no 7-vertex graph with all 6-sets in [7,8]
+VIOLATION: B4 closed form one above the v0.1.1 instances: B4: the closed form at alpha=0 gives 2k' + 1 = 3, n >= 2; claimed 4, n >= 2 (v0.1.1 instance 3, n >= 2)
+CONTROL_OK B4 closed form one above the v0.1.1 instances
+planted violations caught: 13 of 13; controls passed: 13 of 13

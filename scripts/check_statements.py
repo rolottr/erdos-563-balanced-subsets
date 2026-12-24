@@ -9,7 +9,7 @@ the statement match between Challenge.lean and Solution.lean that a registry mak
   1. the six definitions the statements reach (`HasBalancedSubsets`, `F`, `edgeCount`, `BalancedCard`,
      `winLo`, `winHi`) are identical in Challenge.lean and in the project file that declares them, in the
      same `variable` and `open scoped` context;
-  2. the 32 statements are identical in Challenge.lean, Solution.lean and the backing `*_thm` theorems of
+  2. the 44 statements are identical in Challenge.lean, Solution.lean and the backing `*_thm` theorems of
      the project files, each in the `variable` / `open scoped` context of its source file;
   3. the two upstream definitions are copied word for word: Erdos563/Upstream.lean repeats them from the
      pinned file FormalConjectures/ErdosProblems/563.lean (vendored under upstream/, byte for byte, its
@@ -17,10 +17,11 @@ the statement match between Challenge.lean and Solution.lean that a registry mak
      Challenge.lean repeats those of Erdos563/Definitions.lean (by 1); the pinned file still states
      `erdos_563` `by sorry` (open).
 
-Ten negative controls at the end show that the comparison fails on a changed statement, a missing
-statement, a changed definition (`F`, `winLo`), a dropped `variable` line, a Solution that differs from
-the Challenge, a changed upstream definition (in Upstream.lean and in the vendored file), a changed digest
-in NOTICE, and an upstream statement that is no longer open.
+Twelve negative controls at the end show that the comparison fails on a changed statement, a missing
+statement, a changed definition (`F`, `winLo`), a dropped `variable` line, a dropped `open scoped` line,
+a Solution that differs from the Challenge, a changed upstream definition (in Upstream.lean and in the
+vendored file), a bridge theorem no longer proved by `rfl`, a changed digest in NOTICE, and an upstream
+statement that is no longer open.
 """
 import hashlib
 import json
@@ -39,8 +40,9 @@ DEFINITIONS = {"HasBalancedSubsets": "Erdos563/Definitions.lean", "F": "Erdos563
 # section of Challenge.lean / Solution.lean -> the source file whose public theorems it holds
 SECTIONS = {"Definitions": "Erdos563/Definitions.lean", "DoubleCount": "Erdos563/DoubleCount.lean",
             "Structural": "Erdos563/Structural.lean", "Propagation": "Erdos563/Propagation.lean",
-            "Ramsey": "Erdos563/Ramsey.lean", "Table": "Erdos563/Table.lean"}
-N_THEOREMS = 32
+            "Ramsey": "Erdos563/Ramsey.lean", "Table": "Erdos563/Table.lean",
+            "Symmetric": "Erdos563/Symmetric.lean", "Eight": "Erdos563/Eight.lean"}
+N_THEOREMS = 44
 
 
 def norm(s):

@@ -397,4 +397,4 @@ D=395 m=396 window=[39007, 39203] first empty at size 790 (2D)
 D=397 m=398 window=[39403, 39600] first empty at size 794 (2D)
 D=399 m=400 window=[39801, 39999] first empty at size 798 (2D)
 observation holds for every odd D with 3 <= D <= 399: 199 values; the window of size D + 1 first dies at size 2 D, so the propagation obstruction gives F(n, alpha) >= D + 2 for n >= 2 D at alpha = (D - 1) / (2 D)
-outcome: finite observation on a finite range; not a theorem, not formalised
+outcome: finite check of the recursion on a finite range; the all-odd-D statement is the Lean theorem erdos_563_uniform_window_bound (Erdos563/Symmetric.lean)
