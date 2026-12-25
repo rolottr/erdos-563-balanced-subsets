@@ -12,10 +12,11 @@ of google-deepmind/formal-conjectures the open statement is `erdos_563`, over th
 `Erdos563.HasBalancedSubsets` and `Erdos563.F` (commit `6fbb54f24ccc2e64dcfaffc28c58950e377110d2`, the last one that touched the file).
 **The problem is open and is not claimed here.**
 
-This file states forty-four theorems of the repository, each left as a `sorry` hole here and proved in
+This file states sixty theorems of the repository, each left as a `sorry` hole here and proved in
 `Solution.lean`. The definitions they mention are copied word for word from the project files
 (`HasBalancedSubsets`, `F`, `edgeCount`, `BalancedCard` from `Erdos563/Definitions.lean`; `winLo`, `winHi`
-from `Erdos563/Propagation.lean`), so that this file depends on Mathlib only; `HasBalancedSubsets` and
+from `Erdos563/Propagation.lean`; `subsets`, `adjacentPairs`, `Q` from `Erdos563/Variance.lean`), so that
+this file depends on Mathlib only; `HasBalancedSubsets` and
 `F` are the upstream definitions word for word. The explanatory docstrings are in the project files.
 
 Write `e(X)` for the number of red edges inside a vertex set `X`: `F(n, α)` is the least `m` such that
@@ -45,9 +46,36 @@ some 2-colouring of `K_n` has `α binom |X| 2 < e(X) < (1 - α) binom |X| 2` for
   Ramsey comparison; the two closed forms and `F_ge_of_floor_exact` are stated separately.
 * Erdős–Szekeres `es_aux`, `card_lt_pow_of_hasBalancedSubsets`, and `F_gt_log` (`log n / log 4 < F(n, α)`);
   `hasBalancedSubsets_zero_iff` (`F(n, 0)` and Ramsey numbers).
+* The exact three-regime dichotomy of every symmetric window (v0.3.0, `Erdos563/Regimes.lean`): for `m ≥ 3`
+  and `a + b = binom m 2` the window `[a, b]` of width `σ = b − a` propagated by `winLo` / `winHi` is
+  dying, subcritical or supercritical according as `σ < ⌊m/2⌋`, `⌊m/2⌋ ≤ σ ≤ m − 2`, or `σ ≥ m − 1`:
+  in the dying regime (`m = 2k + 1` odd, `m = 2k + 2` even) it is empty by exactly one at the size
+  `m + 2σ + 1` (`dying_window_odd`) or `m + 2σ + 2` (`dying_window_even`; that it is non-empty at every
+  earlier size is `dying_from_odd` of the same file, not restated here); in the
+  subcritical regime it is non-empty at every size, with the widths `σ + t` and `σ + t + 1` along the
+  even and the odd steps (`subcritical_window_odd`, `subcritical_window_even`); in the supercritical
+  regime it is non-empty at every size (`supercritical_window`).  Hence `m < F(n, α)` for every `α`-window
+  of size `m` in the dying range once `n` is large enough (`F_gt_of_dichotomy`), in particular
+  `m < F(n, α)` whenever `(1 − 2α)·binom m 2 ≤ ⌊m/2⌋` and `n ≥ m + 2⌊m/2⌋` (`F_ge_of_dichotomy`).
+  Constant `1` in `(1 − 2α)⁻¹` is the ceiling of the window method: the subcritical range is exactly where
+  the windows never die.
+* The second-order obstruction in the subcritical range (v0.3.0, `Erdos563/Variance.lean`,
+  `Erdos563/Subcritical.lean`): the exact second moment of the edge counts of the `j`-subsets
+  (`sum_edgeCount_sq_subsets`: `∑ e(X)² = E·C(n−2,j−2) + T·C(n−3,j−3) + (E² − E − T)·C(n−4,j−4)` with
+  `T = ∑ deg(v)(deg(v) − 1)`), Cauchy–Schwarz on the degrees (`cauchy_degrees`), the exact two-term
+  identity `Q_identity` for the variance `Q = ∑ (n(n−1) e(X) − j(j−1) E)²`, the lower bound `Q_lower` and
+  the upper bound `Q_upper` (from the window widths), and the polynomial inequality `C6_inequality` that
+  makes them incompatible for `j = 10m + 1`, `n ≥ 100j`, `m ≥ 10`.  Hence `m < F(n, α)` for `0 ≤ α`,
+  `m ≥ 10` and `n ≥ 100(10m + 1)` whenever the `α`-window of size `m` has the width
+  `σ = binom m 2 − 2⌊α · binom m 2⌋ − 2` with `⌊m/2⌋ ≤ σ ≤ m − 2` (`F_gt_of_subcritical`: the whole
+  subcritical range), in particular whenever `⌊m/2⌋ + 2 ≤ (1 − 2α)·binom m 2 ≤ m − 1` (`F_gt_of_delta`), and
+  the constant-`2` corollary `⌊2/(1 − 2α)⌋ < F(n, α)` for `0 ≤ α < 1/2`, `⌊2/(1 − 2α)⌋ ≥ 10`,
+  `n ≥ 100(10⌊2/(1 − 2α)⌋ + 1)` (`F_gt_of_floor_two_delta`): against the constant `1` of the window
+  method, `2⌊(1 − α)/(1 − 2α)⌋ + 1 ≤ F(n, α)`.
 
 Not claimed: the asymptotic statement `erdos_563`, any upper bound of order `log n`, and any lower bound
-with a dependence on `α` beyond the family `D + 2 ≤ F(n, α)` above.
+with a dependence on `α` beyond the families above (`D + 2 ≤ F(n, α)`, `2⌊(1 − α)/(1 − 2α)⌋ + 1 ≤ F(n, α)`,
+`⌊2/(1 − 2α)⌋ < F(n, α)`); the threshold `n ≥ 100(10m + 1)` is not meant to be sharp.
 -/
 
 @[expose] public section
@@ -391,6 +419,175 @@ theorem erdos_563_exact_small_values_complete :
   sorry
 
 end Eight
+
+section Regimes
+
+open scoped Classical
+
+/-- The statement of `dying_window_odd_thm` (`Erdos563/Regimes.lean`), copied word for word. -/
+theorem dying_window_odd (m a b : ℕ) (hm : 3 ≤ m) (hab : a + b = m.choose 2) (k σ : ℕ) (hk : 1 ≤ k)
+    (hmk : m = 2 * k + 1) (hσ : σ + 1 ≤ k) (hA : 2 * a + σ = m.choose 2) :
+    winHi m b (2 * σ + 1) + 1 = winLo m a (2 * σ + 1) := by
+  sorry
+
+/-- The statement of `dying_window_even_thm` (`Erdos563/Regimes.lean`), copied word for word. -/
+theorem dying_window_even (m a b : ℕ) (hm : 3 ≤ m) (hab : a + b = m.choose 2) (k σ : ℕ) (hk : 1 ≤ k)
+    (hmk : m = 2 * k + 2) (hσ : σ ≤ k) (hA : 2 * a + σ = m.choose 2) :
+    winHi m b (2 * σ + 2) + 1 = winLo m a (2 * σ + 2) := by
+  sorry
+
+/-- The statement of `subcritical_window_odd_thm` (`Erdos563/Regimes.lean`), copied word for word. -/
+theorem subcritical_window_odd (m a b : ℕ) (hm : 3 ≤ m) (hab : a + b = m.choose 2) (k σ : ℕ) (hk : 1 ≤ k)
+    (hmk : m = 2 * k + 1) (hkσ : k ≤ σ) (hσ : σ + 1 ≤ 2 * k) (hA : 2 * a + σ = m.choose 2) :
+    (∀ t : ℕ, 2 * winLo m a (2 * t) + (σ + t) = (m + 2 * t).choose 2 ∧
+        2 * winLo m a (2 * t + 1) + (σ + t + 1) = (m + 2 * t + 1).choose 2) ∧
+      ∀ i : ℕ, winLo m a i ≤ winHi m b i := by
+  sorry
+
+/-- The statement of `subcritical_window_even_thm` (`Erdos563/Regimes.lean`), copied word for word. -/
+theorem subcritical_window_even (m a b : ℕ) (hm : 3 ≤ m) (hab : a + b = m.choose 2) (k σ : ℕ)
+    (hk : 1 ≤ k) (hmk : m = 2 * k + 2) (hkσ : k + 1 ≤ σ) (hσ : σ + 2 ≤ 2 * k + 2)
+    (hA : 2 * a + σ = m.choose 2) :
+    (2 * winLo m a 1 + σ = (m + 1).choose 2 ∧
+      ∀ t : ℕ, 2 * winLo m a (1 + 2 * t) + (σ + t) = (m + 1 + 2 * t).choose 2 ∧
+        2 * winLo m a (1 + 2 * t + 1) + (σ + t + 1) = (m + 1 + 2 * t + 1).choose 2) ∧
+      ∀ i : ℕ, winLo m a i ≤ winHi m b i := by
+  sorry
+
+/-- The statement of `supercritical_window_thm` (`Erdos563/Regimes.lean`), copied word for word. -/
+theorem supercritical_window (m a b : ℕ) (hm : 3 ≤ m) (hab : a + b = m.choose 2) (s : ℕ)
+    (hσ : (m - 1) + 2 * a + s = m.choose 2) (i : ℕ) :
+    (m + i - 1) + 2 * winLo m a i ≤ (m + i).choose 2 ∧ winLo m a i ≤ winHi m b i := by
+  sorry
+
+variable {n : ℕ} {α : ℝ}
+
+/-- The statement of `F_gt_of_dichotomy_thm` (`Erdos563/Regimes.lean`), copied word for word. -/
+theorem F_gt_of_dichotomy (m : ℕ) (α : ℝ) (hm : 3 ≤ m)
+    (hwin : ∀ e : ℕ, (α * (m.choose 2 : ℝ) < (e : ℝ) ∧ (e : ℝ) < (1 - α) * (m.choose 2 : ℝ)) →
+      (Nat.floor (α * (m.choose 2 : ℝ))) + 1 ≤ e ∧
+        e + (Nat.floor (α * (m.choose 2 : ℝ))) + 2 ≤ m.choose 2 + 1)
+    (hσ : 2 * (m.choose 2 - 2 * (Nat.floor (α * (m.choose 2 : ℝ))) - 2) < 2 * (m / 2))
+    (hn : m + 2 * (m.choose 2 - 2 * (Nat.floor (α * (m.choose 2 : ℝ))) - 2) + 2 ≤ n) :
+    m < F n α := by
+  sorry
+
+/-- The statement of `F_ge_of_dichotomy_thm` (`Erdos563/Regimes.lean`), copied word for word. -/
+theorem F_ge_of_dichotomy (m : ℕ) (α : ℝ) (hα : 0 ≤ α) (hm : 3 ≤ m)
+    (hαC : (1 - 2 * α) * (m.choose 2 : ℝ) ≤ ((m / 2 : ℕ) : ℝ))
+    (hn : m + 2 * (m / 2) ≤ n) : m < F n α := by
+  sorry
+
+end Regimes
+
+section Variance
+
+variable {n : ℕ}
+
+open scoped Classical
+
+/-- Copied word for word from `Erdos563/Variance.lean`. -/
+def subsets (n j : ℕ) : Finset (Finset (Fin n)) :=
+  (Finset.univ : Finset (Fin n)).powersetCard j
+
+/-- Copied word for word from `Erdos563/Variance.lean`. -/
+noncomputable def adjacentPairs (G : SimpleGraph (Fin n)) : Finset (Sym2 (Fin n) × Sym2 (Fin n)) :=
+  G.edgeFinset.offDiag.filter (fun p => (p.1.toFinset ∩ p.2.toFinset).Nonempty)
+
+/-- Copied word for word from `Erdos563/Variance.lean`. -/
+noncomputable def Q (G : SimpleGraph (Fin n)) (j : ℕ) : ℤ :=
+  ∑ X ∈ subsets n j,
+    (((n * (n - 1) : ℕ) : ℤ) * (edgeCount G X : ℤ)
+      - ((j * (j - 1) : ℕ) : ℤ) * (G.edgeFinset.card : ℤ))^2
+
+/-- The statement of `sum_edgeCount_sq_subsets_thm` (`Erdos563/Variance.lean`), copied word for word. -/
+theorem sum_edgeCount_sq_subsets (G : SimpleGraph (Fin n)) (j : ℕ) (hj : 4 ≤ j) :
+    (∑ X ∈ subsets n j, (edgeCount G X)^2)
+      = G.edgeFinset.card * (n - 2).choose (j - 2)
+        + (adjacentPairs G).card * (n - 3).choose (j - 3)
+        + ((G.edgeFinset.offDiag.card - (adjacentPairs G).card) * (n - 4).choose (j - 4)) := by
+  sorry
+
+/-- The statement of `cauchy_degrees_thm` (`Erdos563/Variance.lean`), copied word for word. -/
+theorem cauchy_degrees (G : SimpleGraph (Fin n)) :
+    4 * (G.edgeFinset.card : ℤ) ^ 2 ≤ (n : ℤ) * ((∑ v : Fin n, G.degree v * (G.degree v - 1) : ℕ) : ℤ)
+      + 2 * (n : ℤ) * (G.edgeFinset.card : ℤ) := by
+  sorry
+
+/-- The statement of `Q_identity_thm` (`Erdos563/Variance.lean`), copied word for word. -/
+theorem Q_identity (G : SimpleGraph (Fin n)) (j : ℕ) (hj : 4 ≤ j) (hjn : j + 1 ≤ n) :
+    (((n - 2 : ℕ) : ℤ)) * (((n - 3 : ℕ) : ℤ)) * Q G j
+      = (((n * (n - 1) : ℕ) : ℤ)) * (((n - 2).choose (j - 2) : ℕ) : ℤ)
+          * (((n - j : ℕ) : ℤ)) * (((n - j - 1 : ℕ) : ℤ))
+          * (G.edgeFinset.card : ℤ) * (((n * (n - 1) : ℕ) : ℤ) - 2 * (G.edgeFinset.card : ℤ))
+        + ((n.choose j : ℕ) : ℤ) * ((j * (j - 1) : ℕ) : ℤ) * (((j - 2 : ℕ) : ℤ))
+            * (((n - j : ℕ) : ℤ)) * (((n - 1 : ℕ) : ℤ))
+            * (((n : ℕ) : ℤ) * ((∑ v : Fin n, G.degree v * (G.degree v - 1) : ℕ) : ℤ)
+                + 2 * ((n : ℕ) : ℤ) * (G.edgeFinset.card : ℤ)
+                - 4 * (G.edgeFinset.card : ℤ) ^ 2) := by
+  sorry
+
+/-- The statement of `Q_upper_thm` (`Erdos563/Variance.lean`), copied word for word. -/
+theorem Q_upper (G : SimpleGraph (Fin n)) (j : ℕ) (hj : 4 ≤ j)
+    (σj σn : ℕ)
+    (hwin : ∀ X ∈ subsets n j,
+      2 * (edgeCount G X : ℕ) ≤ (j.choose 2 : ℕ) + σj
+      ∧ (j.choose 2 : ℕ) ≤ 2 * (edgeCount G X : ℕ) + σj)
+    (hE1 : 2 * (G.edgeFinset.card : ℕ) ≤ (n.choose 2 : ℕ) + σn)
+    (hE2 : (n.choose 2 : ℕ) ≤ 2 * (G.edgeFinset.card : ℕ) + σn) :
+    4 * ((j * (j - 1) : ℕ) : ℤ) * Q G j
+      ≤ (((n * (n - 1) : ℕ) : ℤ)) * (((n - 2).choose (j - 2) : ℕ) : ℤ)
+          * ((((n * (n - 1) : ℕ) : ℤ)) * ((σj : ℕ) : ℤ)
+              + ((j * (j - 1) : ℕ) : ℤ) * ((σn : ℕ) : ℤ))^2 := by
+  sorry
+
+/-- The statement of `Q_lower_thm` (`Erdos563/Variance.lean`), copied word for word. -/
+theorem Q_lower (G : SimpleGraph (Fin n)) (j : ℕ) (hj : 4 ≤ j) :
+    (((n * (n - 1) : ℕ) : ℤ)) * (((n - 2).choose (j - 2) : ℕ) : ℤ)
+        * (((n - j : ℕ) : ℤ)) * (((n - j - 1 : ℕ) : ℤ))
+        * (G.edgeFinset.card : ℤ) * (((n * (n - 1) : ℕ) : ℤ) - 2 * (G.edgeFinset.card : ℤ))
+      ≤ (((n - 2 : ℕ) : ℤ)) * (((n - 3 : ℕ) : ℤ)) * Q G j := by
+  sorry
+
+end Variance
+
+section Subcritical
+
+variable {n : ℕ} {α : ℝ}
+
+open scoped Classical
+
+/-- The statement of `C6_inequality_thm` (`Erdos563/Subcritical.lean`), copied word for word. -/
+theorem C6_inequality (m n j σj σn : ℕ) (hm : 10 ≤ m) (hj : j = 10 * m + 1) (hn : 100 * j ≤ n)
+    (hσj : 2 * σj ≤ j + m - 3) (hσn : 2 * σn ≤ n + m - 3) :
+    2 * (((n - 2 : ℕ) : ℤ)) * (((n - 3 : ℕ) : ℤ))
+        * ((((n * (n - 1) : ℕ) : ℤ)) * ((σj : ℕ) : ℤ)
+            + ((j * (j - 1) : ℕ) : ℤ) * ((σn : ℕ) : ℤ)) ^ 2
+      < ((j * (j - 1) : ℕ) : ℤ) * (((n - j : ℕ) : ℤ)) * (((n - j - 1 : ℕ) : ℤ))
+          * ((((n * (n - 1) : ℕ) : ℤ)) ^ 2 - 4 * ((σn : ℕ) : ℤ) ^ 2) := by
+  sorry
+
+/-- The statement of `F_gt_of_subcritical_thm` (`Erdos563/Subcritical.lean`), copied word for word. -/
+theorem F_gt_of_subcritical (m : ℕ) (α : ℝ) (hα : 0 ≤ α) (hm : 10 ≤ m)
+    (hσlo : m / 2 ≤ m.choose 2 - 2 * Nat.floor (α * (m.choose 2 : ℝ)) - 2)
+    (hσhi : m.choose 2 - 2 * Nat.floor (α * (m.choose 2 : ℝ)) - 2 + 2 ≤ m)
+    (hn : 100 * (10 * m + 1) ≤ n) : m < F n α := by
+  sorry
+
+/-- The statement of `F_gt_of_delta_thm` (`Erdos563/Subcritical.lean`), copied word for word. -/
+theorem F_gt_of_delta (m : ℕ) (α : ℝ) (hα : 0 ≤ α) (hm : 10 ≤ m)
+    (hlo : ((m / 2 + 2 : ℕ) : ℝ) ≤ (1 - 2 * α) * (m.choose 2 : ℝ))
+    (hhi : (1 - 2 * α) * (m.choose 2 : ℝ) ≤ ((m - 1 : ℕ) : ℝ))
+    (hn : 100 * (10 * m + 1) ≤ n) : m < F n α := by
+  sorry
+
+/-- The statement of `F_gt_of_floor_two_delta_thm` (`Erdos563/Subcritical.lean`), copied word for word. -/
+theorem F_gt_of_floor_two_delta (α : ℝ) (hα : 0 ≤ α) (hαhalf : α < 1 / 2)
+    (m : ℕ) (hm : 10 ≤ m) (hmfloor : m = Nat.floor (2 / (1 - 2 * α)))
+    (hn : 100 * (10 * m + 1) ≤ n) : m < F n α := by
+  sorry
+
+end Subcritical
 
 end Erdos563Struct
 

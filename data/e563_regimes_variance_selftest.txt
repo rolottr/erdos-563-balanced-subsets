@@ -1,0 +1,17 @@
+VIOLATION: C2: closed form mismatch regime=dying m=3 w=1 j=4: 2 != 0
+CONTROL_OK A2 dying boundary shifted by one (the boundary width enters the dying regime)
+VIOLATION: C2: death size m=4 w=0: 6 != 7
+CONTROL_OK A2 death size one too late
+VIOLATION: C3: second moment n=3 j=3: 4 != 3
+CONTROL_OK B1 second moment with T replaced by T/2
+VIOLATION: C4: Cauchy–Schwarz n=2: 4 < 5
+CONTROL_OK B2 Cauchy-Schwarz constant 4 replaced by 5
+VIOLATION: C6: final inequality fails n=200 m=10 w=5: 702108000000000000 >= 155216476800000000
+CONTROL_OK C1 n too small for the inequality (n = 20m)
+VIOLATION: C6: final inequality fails n=10100 m=10 w=5: 10821085131025224000000000000 >= 10504867097352491859600000000
+CONTROL_OK C1 left constant 2 strengthened to 4
+VIOLATION: C8: exact identity fails n=5 j=4: 2880 != 3600
+CONTROL_OK B3 identity with n in place of n - 1
+VIOLATION: C9: crude final inequality fails n=10100 m=10 sigma_j=51 sigma_n=0: 11036403191173215217404240000 >= 10504867200351684890202000000
+CONTROL_OK C2 crude inequality with left constant 2 strengthened to 4
+planted violations caught: 8 of 8; controls passed: 8 of 8

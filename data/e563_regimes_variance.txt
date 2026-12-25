@@ -1,0 +1,23 @@
+C1_symmetry: {"m_max": 12, "span": 40, "steps": 3157}
+C2_dichotomy: {"dying": 190, "subcritical": 200, "supercritical": 2289, "max_death_minus_m": 38}
+C3C4_moments: {"graphs": 1158, "n_max_exh": 5, "n_rand": 11, "trials": 10}
+C5_key_inequalities: {"tested_lower": 5764, "worst_low_margin": 0, "worst_up_margin": 0}
+C8_identity: {"graphs": 1158, "tested_lower": 4756, "worst_low_margin": 0}
+C6_final: {"cases": 2200, "worst_rhs_over_lhs": [1.6084206997453119, 59100, 59, 57]}
+C9_crude_final: {"cases": 52146, "worst_rhs_over_lhs": [1.6032872428660794, 60100, 60, 329, 30078]}
+C7_crude: {}
+outcome: exhausted stated domain for A1-A2, B1-B4 and C1-C3 (the proofs are the Lean kernels': Erdos563Struct.dying_window_odd_thm, dying_window_even_thm, subcritical_window_odd_thm, subcritical_window_even_thm, supercritical_window_thm, sum_edgeCount_sq_subsets_thm, cauchy_degrees_thm, Q_identity_thm, Q_lower_thm, Q_upper_thm, C6_inequality_thm)
+VIOLATION: 0
+{
+  "crude_corner": "argmin (n, m, sigma_j, sigma_n)",
+  "crude_worst_rhs_over_lhs": 1.6032872428660794,
+  "death_size_even": "m+2*sigma+2",
+  "death_size_odd": "m+2*sigma+1",
+  "dying_condition": "2*sigma < 2*floor(m/2)",
+  "j_of_m": "10m+1",
+  "m_min": 10,
+  "n_min": "100j = 1000m+100",
+  "v020_constant_in_1_over_1_minus_2a": "1",
+  "v030_constant": "2",
+  "worst_rhs_over_lhs": 1.6084206997453119
+}

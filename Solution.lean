@@ -1,18 +1,22 @@
 module
 
 public import Erdos563.Witnesses
+public import Erdos563.Subcritical
 
 /-!
 # Solution: Erdős Problem #563 (`F(n, α)`, balanced 2-colourings of `K_n`)
 
-Proves the forty-four theorems stated in `Challenge.lean`. Each proof applies a backing theorem of the
+Proves the sixty theorems stated in `Challenge.lean`. Each proof applies a backing theorem of the
 project to its arguments: theorems with their `_thm` names in `Erdos563/DoubleCount.lean`,
-`Erdos563/Structural.lean`, `Erdos563/Propagation.lean`, `Erdos563/Ramsey.lean`, `Erdos563/Table.lean`, `Erdos563/Symmetric.lean` and `Erdos563/Eight.lean`,
-over the definitions `HasBalancedSubsets`, `F`, `edgeCount`, `BalancedCard` (`Erdos563/Definitions.lean`)
-and `winLo`, `winHi` (`Erdos563/Propagation.lean`). The statements are the same as in `Challenge.lean`, and
+`Erdos563/Structural.lean`, `Erdos563/Propagation.lean`, `Erdos563/Ramsey.lean`, `Erdos563/Table.lean`,
+`Erdos563/Symmetric.lean`, `Erdos563/Eight.lean`, `Erdos563/Regimes.lean`, `Erdos563/Variance.lean` and
+`Erdos563/Subcritical.lean`,
+over the definitions `HasBalancedSubsets`, `F`, `edgeCount`, `BalancedCard` (`Erdos563/Definitions.lean`),
+`winLo`, `winHi` (`Erdos563/Propagation.lean`) and `subsets`, `adjacentPairs`, `Q`
+(`Erdos563/Variance.lean`). The statements are the same as in `Challenge.lean`, and
 the definitions they mention are those of the files whose text `Challenge.lean` copies.
 
-There is no `sorry`, `admit` or `native_decide` in this file or in anything it imports, and the forty-four
+There is no `sorry`, `admit` or `native_decide` in this file or in anything it imports, and the sixty
 theorems depend at most on `propext`, `Classical.choice` and `Quot.sound` (`scripts/lean_gate.py` checks
 this out of band). `Erdos563/Upstream.lean` proves by `rfl` that `Erdos563Struct.F` and
 `Erdos563Struct.HasBalancedSubsets` are the upstream definitions. Nothing here decides `erdos_563`.
@@ -351,6 +355,161 @@ theorem erdos_563_exact_small_values_complete :
   erdos_563_exact_small_values_complete_thm
 
 end Eight
+
+section Regimes
+
+open scoped Classical
+
+/-- Proved from `dying_window_odd_thm` (`Erdos563/Regimes.lean`); the statement is that of `Challenge.lean`. -/
+theorem dying_window_odd (m a b : ℕ) (hm : 3 ≤ m) (hab : a + b = m.choose 2) (k σ : ℕ) (hk : 1 ≤ k)
+    (hmk : m = 2 * k + 1) (hσ : σ + 1 ≤ k) (hA : 2 * a + σ = m.choose 2) :
+    winHi m b (2 * σ + 1) + 1 = winLo m a (2 * σ + 1) :=
+  dying_window_odd_thm m a b hm hab k σ hk hmk hσ hA
+
+/-- Proved from `dying_window_even_thm` (`Erdos563/Regimes.lean`); the statement is that of `Challenge.lean`. -/
+theorem dying_window_even (m a b : ℕ) (hm : 3 ≤ m) (hab : a + b = m.choose 2) (k σ : ℕ) (hk : 1 ≤ k)
+    (hmk : m = 2 * k + 2) (hσ : σ ≤ k) (hA : 2 * a + σ = m.choose 2) :
+    winHi m b (2 * σ + 2) + 1 = winLo m a (2 * σ + 2) :=
+  dying_window_even_thm m a b hm hab k σ hk hmk hσ hA
+
+/-- Proved from `subcritical_window_odd_thm` (`Erdos563/Regimes.lean`); the statement is that of `Challenge.lean`. -/
+theorem subcritical_window_odd (m a b : ℕ) (hm : 3 ≤ m) (hab : a + b = m.choose 2) (k σ : ℕ) (hk : 1 ≤ k)
+    (hmk : m = 2 * k + 1) (hkσ : k ≤ σ) (hσ : σ + 1 ≤ 2 * k) (hA : 2 * a + σ = m.choose 2) :
+    (∀ t : ℕ, 2 * winLo m a (2 * t) + (σ + t) = (m + 2 * t).choose 2 ∧
+        2 * winLo m a (2 * t + 1) + (σ + t + 1) = (m + 2 * t + 1).choose 2) ∧
+      ∀ i : ℕ, winLo m a i ≤ winHi m b i :=
+  subcritical_window_odd_thm m a b hm hab k σ hk hmk hkσ hσ hA
+
+/-- Proved from `subcritical_window_even_thm` (`Erdos563/Regimes.lean`); the statement is that of `Challenge.lean`. -/
+theorem subcritical_window_even (m a b : ℕ) (hm : 3 ≤ m) (hab : a + b = m.choose 2) (k σ : ℕ)
+    (hk : 1 ≤ k) (hmk : m = 2 * k + 2) (hkσ : k + 1 ≤ σ) (hσ : σ + 2 ≤ 2 * k + 2)
+    (hA : 2 * a + σ = m.choose 2) :
+    (2 * winLo m a 1 + σ = (m + 1).choose 2 ∧
+      ∀ t : ℕ, 2 * winLo m a (1 + 2 * t) + (σ + t) = (m + 1 + 2 * t).choose 2 ∧
+        2 * winLo m a (1 + 2 * t + 1) + (σ + t + 1) = (m + 1 + 2 * t + 1).choose 2) ∧
+      ∀ i : ℕ, winLo m a i ≤ winHi m b i :=
+  subcritical_window_even_thm m a b hm hab k σ hk hmk hkσ hσ hA
+
+/-- Proved from `supercritical_window_thm` (`Erdos563/Regimes.lean`); the statement is that of `Challenge.lean`. -/
+theorem supercritical_window (m a b : ℕ) (hm : 3 ≤ m) (hab : a + b = m.choose 2) (s : ℕ)
+    (hσ : (m - 1) + 2 * a + s = m.choose 2) (i : ℕ) :
+    (m + i - 1) + 2 * winLo m a i ≤ (m + i).choose 2 ∧ winLo m a i ≤ winHi m b i :=
+  supercritical_window_thm m a b hm hab s hσ i
+
+variable {n : ℕ} {α : ℝ}
+
+/-- Proved from `F_gt_of_dichotomy_thm` (`Erdos563/Regimes.lean`); the statement is that of `Challenge.lean`. -/
+theorem F_gt_of_dichotomy (m : ℕ) (α : ℝ) (hm : 3 ≤ m)
+    (hwin : ∀ e : ℕ, (α * (m.choose 2 : ℝ) < (e : ℝ) ∧ (e : ℝ) < (1 - α) * (m.choose 2 : ℝ)) →
+      (Nat.floor (α * (m.choose 2 : ℝ))) + 1 ≤ e ∧
+        e + (Nat.floor (α * (m.choose 2 : ℝ))) + 2 ≤ m.choose 2 + 1)
+    (hσ : 2 * (m.choose 2 - 2 * (Nat.floor (α * (m.choose 2 : ℝ))) - 2) < 2 * (m / 2))
+    (hn : m + 2 * (m.choose 2 - 2 * (Nat.floor (α * (m.choose 2 : ℝ))) - 2) + 2 ≤ n) :
+    m < F n α :=
+  F_gt_of_dichotomy_thm m α hm hwin hσ hn
+
+/-- Proved from `F_ge_of_dichotomy_thm` (`Erdos563/Regimes.lean`); the statement is that of `Challenge.lean`. -/
+theorem F_ge_of_dichotomy (m : ℕ) (α : ℝ) (hα : 0 ≤ α) (hm : 3 ≤ m)
+    (hαC : (1 - 2 * α) * (m.choose 2 : ℝ) ≤ ((m / 2 : ℕ) : ℝ))
+    (hn : m + 2 * (m / 2) ≤ n) : m < F n α :=
+  F_ge_of_dichotomy_thm m α hα hm hαC hn
+
+end Regimes
+
+section Variance
+
+variable {n : ℕ}
+
+open scoped Classical
+
+/-- Proved from `sum_edgeCount_sq_subsets_thm` (`Erdos563/Variance.lean`); the statement is that of `Challenge.lean`. -/
+theorem sum_edgeCount_sq_subsets (G : SimpleGraph (Fin n)) (j : ℕ) (hj : 4 ≤ j) :
+    (∑ X ∈ subsets n j, (edgeCount G X)^2)
+      = G.edgeFinset.card * (n - 2).choose (j - 2)
+        + (adjacentPairs G).card * (n - 3).choose (j - 3)
+        + ((G.edgeFinset.offDiag.card - (adjacentPairs G).card) * (n - 4).choose (j - 4)) :=
+  sum_edgeCount_sq_subsets_thm G j hj
+
+/-- Proved from `cauchy_degrees_thm` (`Erdos563/Variance.lean`); the statement is that of `Challenge.lean`. -/
+theorem cauchy_degrees (G : SimpleGraph (Fin n)) :
+    4 * (G.edgeFinset.card : ℤ) ^ 2 ≤ (n : ℤ) * ((∑ v : Fin n, G.degree v * (G.degree v - 1) : ℕ) : ℤ)
+      + 2 * (n : ℤ) * (G.edgeFinset.card : ℤ) :=
+  cauchy_degrees_thm G
+
+/-- Proved from `Q_identity_thm` (`Erdos563/Variance.lean`); the statement is that of `Challenge.lean`. -/
+theorem Q_identity (G : SimpleGraph (Fin n)) (j : ℕ) (hj : 4 ≤ j) (hjn : j + 1 ≤ n) :
+    (((n - 2 : ℕ) : ℤ)) * (((n - 3 : ℕ) : ℤ)) * Q G j
+      = (((n * (n - 1) : ℕ) : ℤ)) * (((n - 2).choose (j - 2) : ℕ) : ℤ)
+          * (((n - j : ℕ) : ℤ)) * (((n - j - 1 : ℕ) : ℤ))
+          * (G.edgeFinset.card : ℤ) * (((n * (n - 1) : ℕ) : ℤ) - 2 * (G.edgeFinset.card : ℤ))
+        + ((n.choose j : ℕ) : ℤ) * ((j * (j - 1) : ℕ) : ℤ) * (((j - 2 : ℕ) : ℤ))
+            * (((n - j : ℕ) : ℤ)) * (((n - 1 : ℕ) : ℤ))
+            * (((n : ℕ) : ℤ) * ((∑ v : Fin n, G.degree v * (G.degree v - 1) : ℕ) : ℤ)
+                + 2 * ((n : ℕ) : ℤ) * (G.edgeFinset.card : ℤ)
+                - 4 * (G.edgeFinset.card : ℤ) ^ 2) :=
+  Q_identity_thm G j hj hjn
+
+/-- Proved from `Q_upper_thm` (`Erdos563/Variance.lean`); the statement is that of `Challenge.lean`. -/
+theorem Q_upper (G : SimpleGraph (Fin n)) (j : ℕ) (hj : 4 ≤ j)
+    (σj σn : ℕ)
+    (hwin : ∀ X ∈ subsets n j,
+      2 * (edgeCount G X : ℕ) ≤ (j.choose 2 : ℕ) + σj
+      ∧ (j.choose 2 : ℕ) ≤ 2 * (edgeCount G X : ℕ) + σj)
+    (hE1 : 2 * (G.edgeFinset.card : ℕ) ≤ (n.choose 2 : ℕ) + σn)
+    (hE2 : (n.choose 2 : ℕ) ≤ 2 * (G.edgeFinset.card : ℕ) + σn) :
+    4 * ((j * (j - 1) : ℕ) : ℤ) * Q G j
+      ≤ (((n * (n - 1) : ℕ) : ℤ)) * (((n - 2).choose (j - 2) : ℕ) : ℤ)
+          * ((((n * (n - 1) : ℕ) : ℤ)) * ((σj : ℕ) : ℤ)
+              + ((j * (j - 1) : ℕ) : ℤ) * ((σn : ℕ) : ℤ))^2 :=
+  Q_upper_thm G j hj σj σn hwin hE1 hE2
+
+/-- Proved from `Q_lower_thm` (`Erdos563/Variance.lean`); the statement is that of `Challenge.lean`. -/
+theorem Q_lower (G : SimpleGraph (Fin n)) (j : ℕ) (hj : 4 ≤ j) :
+    (((n * (n - 1) : ℕ) : ℤ)) * (((n - 2).choose (j - 2) : ℕ) : ℤ)
+        * (((n - j : ℕ) : ℤ)) * (((n - j - 1 : ℕ) : ℤ))
+        * (G.edgeFinset.card : ℤ) * (((n * (n - 1) : ℕ) : ℤ) - 2 * (G.edgeFinset.card : ℤ))
+      ≤ (((n - 2 : ℕ) : ℤ)) * (((n - 3 : ℕ) : ℤ)) * Q G j :=
+  Q_lower_thm G j hj
+
+end Variance
+
+section Subcritical
+
+variable {n : ℕ} {α : ℝ}
+
+open scoped Classical
+
+/-- Proved from `C6_inequality_thm` (`Erdos563/Subcritical.lean`); the statement is that of `Challenge.lean`. -/
+theorem C6_inequality (m n j σj σn : ℕ) (hm : 10 ≤ m) (hj : j = 10 * m + 1) (hn : 100 * j ≤ n)
+    (hσj : 2 * σj ≤ j + m - 3) (hσn : 2 * σn ≤ n + m - 3) :
+    2 * (((n - 2 : ℕ) : ℤ)) * (((n - 3 : ℕ) : ℤ))
+        * ((((n * (n - 1) : ℕ) : ℤ)) * ((σj : ℕ) : ℤ)
+            + ((j * (j - 1) : ℕ) : ℤ) * ((σn : ℕ) : ℤ)) ^ 2
+      < ((j * (j - 1) : ℕ) : ℤ) * (((n - j : ℕ) : ℤ)) * (((n - j - 1 : ℕ) : ℤ))
+          * ((((n * (n - 1) : ℕ) : ℤ)) ^ 2 - 4 * ((σn : ℕ) : ℤ) ^ 2) :=
+  C6_inequality_thm m n j σj σn hm hj hn hσj hσn
+
+/-- Proved from `F_gt_of_subcritical_thm` (`Erdos563/Subcritical.lean`); the statement is that of `Challenge.lean`. -/
+theorem F_gt_of_subcritical (m : ℕ) (α : ℝ) (hα : 0 ≤ α) (hm : 10 ≤ m)
+    (hσlo : m / 2 ≤ m.choose 2 - 2 * Nat.floor (α * (m.choose 2 : ℝ)) - 2)
+    (hσhi : m.choose 2 - 2 * Nat.floor (α * (m.choose 2 : ℝ)) - 2 + 2 ≤ m)
+    (hn : 100 * (10 * m + 1) ≤ n) : m < F n α :=
+  F_gt_of_subcritical_thm m α hα hm hσlo hσhi hn
+
+/-- Proved from `F_gt_of_delta_thm` (`Erdos563/Subcritical.lean`); the statement is that of `Challenge.lean`. -/
+theorem F_gt_of_delta (m : ℕ) (α : ℝ) (hα : 0 ≤ α) (hm : 10 ≤ m)
+    (hlo : ((m / 2 + 2 : ℕ) : ℝ) ≤ (1 - 2 * α) * (m.choose 2 : ℝ))
+    (hhi : (1 - 2 * α) * (m.choose 2 : ℝ) ≤ ((m - 1 : ℕ) : ℝ))
+    (hn : 100 * (10 * m + 1) ≤ n) : m < F n α :=
+  F_gt_of_delta_thm m α hα hm hlo hhi hn
+
+/-- Proved from `F_gt_of_floor_two_delta_thm` (`Erdos563/Subcritical.lean`); the statement is that of `Challenge.lean`. -/
+theorem F_gt_of_floor_two_delta (α : ℝ) (hα : 0 ≤ α) (hαhalf : α < 1 / 2)
+    (m : ℕ) (hm : 10 ≤ m) (hmfloor : m = Nat.floor (2 / (1 - 2 * α)))
+    (hn : 100 * (10 * m + 1) ≤ n) : m < F n α :=
+  F_gt_of_floor_two_delta_thm α hα hαhalf m hm hmfloor hn
+
+end Subcritical
 
 end Erdos563Struct
 

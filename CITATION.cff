@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Erdős Problem #563 (Balanced 2-Colourings of K_n): Window-Propagation Lower Bounds, the Values of F(n, alpha) for n <= 8, and a Uniform Window-Death Theorem, Lean 4 Proofs"
+title: "Erdős Problem #563 (Balanced 2-Colourings of K_n): Window-Propagation Lower Bounds, the Values of F(n, alpha) for n <= 8, a Uniform Window-Death Theorem, the Three Window Regimes, and a Second-Moment Lower Bound, Lean 4 Proofs"
 type: software
-version: "0.2.0"
-date-released: "2026-12-24"
+version: "0.3.0"
+date-released: "2026-12-25"
 license: "Apache-2.0"
 repository-code: "https://github.com/rolottr/erdos-563-balanced-subsets"
 authors:
@@ -27,11 +27,23 @@ abstract: >-
   for every odd D the symmetric window of size D + 1 at alpha = (D - 1)/(2D) first dies at size 2D,
   so D + 2 <= F(n, alpha) for n >= 2D, alpha >= (D - 1)/(2D), in closed form
   2 floor((1 - alpha)/(1 - 2 alpha)) + 1 <= F(n, alpha) for n >= 4 floor((1 - alpha)/(1 - 2 alpha)) - 2,
-  above the Ramsey bound at those sizes), and the value F(8, alpha) = 7 on [2/5, 7/15) that closes the
-  table. Also included are the exhaustive check programs (C and Python) that compute the small
-  values and check the recursions. No dependence on alpha beyond that family and the near-half
+  above the Ramsey bound at those sizes), and the value F(8, alpha) = 7 on [2/5, 7/15) that closes
+  the table. Version 0.3.0 adds the exact three-regime dichotomy of every symmetric window under
+  the propagation (dying, subcritical or supercritical by its width; the dying windows die at the
+  exact size m + 2 sigma + 2 or m + 2 sigma + 1), which shows that the window method proves
+  m < F(n, alpha) exactly for the dying alpha-windows, so that its constant 1 in
+  (1 - 2 alpha)^-1 is the ceiling of that method, and a second-moment obstruction in the
+  subcritical range (exact second moment of the edge counts of the j-subsets, Cauchy-Schwarz on
+  the degrees, an exact identity for their variance): m < F(n, alpha) there for m >= 10 and
+  n >= 100(10m + 1), hence floor(2/(1 - 2 alpha)) < F(n, alpha) for floor(2/(1 - 2 alpha)) >= 10 (that
+  is, for 2/5 <= alpha < 1/2) and n >= 100(10 floor(2/(1 - 2 alpha)) + 1), the constant 2 in
+  (1 - 2 alpha)^-1. Also included are the exhaustive check programs (C and
+  Python) that compute the small values and check the recursions, the window regimes and the
+  second-moment identities. No dependence on alpha beyond those two families and the near-half
   theorem of others is claimed; the classical Omega((1 - 2 alpha)^-2) discrepancy bound is cited
-  as the stronger asymptotic comparison.
+  as the stronger asymptotic comparison. The additions of version 0.3.0 were reviewed blind by two
+  independent AI review sessions on 2026-12-25; their corrections of docstrings, wording and
+  packaging are made in this version.
 keywords:
   - Erdős problems
   - Erdős #563

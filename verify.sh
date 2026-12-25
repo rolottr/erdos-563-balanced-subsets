@@ -3,19 +3,20 @@
 # Requires elan (the toolchain is pinned in lean-toolchain), Python 3.8+ and a C compiler (gcc or cc).
 #
 # What it checks, in order:
-#   1. the text identity of the six definitions and of the 44 compared statements between Challenge.lean,
+#   1. the text identity of the nine definitions and of the 60 compared statements between Challenge.lean,
 #      Solution.lean and the backing theorems, and the word-for-word copy of the two upstream definitions
-#      in Erdos563/Upstream.lean and Erdos563/Definitions.lean (twelve negative controls must be rejected);
-#   2. that Challenge.lean elaborates with exactly 44 `sorry` warnings and nothing else;
+#      in Erdos563/Upstream.lean and Erdos563/Definitions.lean (fourteen negative controls must be rejected);
+#   2. that Challenge.lean elaborates with exactly 60 `sorry` warnings and nothing else;
 #   3. that the proof modules, the bridge and Solution.lean build with zero warnings;
 #   4. the Lean 4 gate: source scan, build, pinned packages, kernel replay of every module with the
-#      out-of-band axiom audit of the 173 theorems of the proof files, the
-#      2 bridge theorems and the 44 public theorems (scripts/lean_gate.py with scripts/lean/GateAudit.lean,
+#      out-of-band axiom audit of the 245 theorems of the proof files, the
+#      2 bridge theorems and the 60 public theorems (scripts/lean_gate.py with scripts/lean/GateAudit.lean,
 #      which loads the built modules as data);
 #   5. the check programs: their self-tests (every planted violation must be caught), the exact small
 #      values of F(n, alpha) for 3 <= n <= 8 recomputed exhaustively and compared with the stored output,
 #      the independence of the output of the number of chunks, the finite check of the propagation
-#      recursion, and the v0.2.0 checks (closed forms, death size, the n = 8 cell);
+#      recursion, the v0.2.0 checks (closed forms, death size, the n = 8 cell) and the v0.3.0 checks (the
+#      three window regimes, the second-moment identities, the final inequality of the subcritical range);
 #   6. that SHA256SUMS lists every file of the repository with its digest.
 # What it does not check: whether the upstream statement says what the problem says, and anything about
 # the ideas of the proofs. The registry's comparison of Challenge.lean against Solution.lean is
@@ -46,27 +47,27 @@ if [ ! -d ".lake/packages/mathlib/.lake/build" ]; then
   lake exe cache get || echo "(cache fetch unavailable; building from source)"
 fi
 
-echo "== 2. elaborating Challenge.lean (exactly 44 deliberate sorry warnings, nothing else)"
+echo "== 2. elaborating Challenge.lean (exactly 60 deliberate sorry warnings, nothing else)"
 rc=0
 lake env lean Challenge.lean > "$tmp/challenge.log" 2>&1 || rc=$?
 [ "$rc" -eq 0 ] || { cat "$tmp/challenge.log"; fail "Challenge.lean did not elaborate (exit $rc)"; }
 n_sorry="$(grep -cE 'declaration uses .sorry.' "$tmp/challenge.log" || true)"
-[ "$n_sorry" -eq 44 ] || { cat "$tmp/challenge.log"; fail "expected 44 sorry warnings in Challenge.lean, found $n_sorry"; }
+[ "$n_sorry" -eq 60 ] || { cat "$tmp/challenge.log"; fail "expected 60 sorry warnings in Challenge.lean, found $n_sorry"; }
 if diag "$tmp/challenge.log" | nodiag | grep -q .; then
   diag "$tmp/challenge.log" | nodiag; fail "unexpected diagnostics in Challenge.lean"
 fi
-echo "PASS: Challenge.lean elaborates with exactly the 44 statement holes ($(head -1 "$tmp/challenge.log"))"
+echo "PASS: Challenge.lean elaborates with exactly the 60 statement holes ($(head -1 "$tmp/challenge.log"))"
 
 echo "== 3. building the proof modules, the bridge and Solution.lean (single-threaded); zero warnings allowed"
-for mod in Erdos563.Definitions Erdos563.DoubleCount Erdos563.Structural Erdos563.Propagation Erdos563.Ramsey Erdos563.Table Erdos563.Symmetric Erdos563.Eight Erdos563.Witnesses Erdos563.Upstream Erdos563 Solution; do
+for mod in Erdos563.Definitions Erdos563.DoubleCount Erdos563.Structural Erdos563.Propagation Erdos563.Ramsey Erdos563.Table Erdos563.Symmetric Erdos563.Eight Erdos563.Regimes Erdos563.Variance Erdos563.Subcritical Erdos563.Witnesses Erdos563.Upstream Erdos563 Solution; do
   rc=0
   LEAN_NUM_THREADS="$LEAN_NUM_THREADS" lake build "$mod" > "$tmp/build_$mod.log" 2>&1 || rc=$?
   [ "$rc" -eq 0 ] || { cat "$tmp/build_$mod.log"; fail "lake build $mod (exit $rc)"; }
   if diag "$tmp/build_$mod.log" | grep -q .; then cat "$tmp/build_$mod.log"; fail "diagnostics in lake build $mod"; fi
 done
-echo "PASS: 12 modules build with zero warnings"
+echo "PASS: 15 modules build with zero warnings"
 
-echo "== 4. Lean 4 gate (source scan, build, pinned packages, leanchecker kernel replay, out-of-band axiom audit of 219 declarations)"
+echo "== 4. Lean 4 gate (source scan, build, pinned packages, leanchecker kernel replay, out-of-band axiom audit of 307 declarations)"
 python3 -B scripts/lean_gate.py \
   --root "$PWD" \
   --module "Erdos563" \
@@ -244,6 +245,78 @@ python3 -B scripts/lean_gate.py \
   --theorem "Erdos563Struct.seven_le_F_eight_thm" \
   --theorem "Erdos563Struct.F_eight_seven_of_two_fifths_thm" \
   --theorem "Erdos563Struct.erdos_563_exact_small_values_complete_thm" \
+  --theorem "Erdos563Struct.choose_two_even" \
+  --theorem "Erdos563Struct.choose_two_even'" \
+  --theorem "Erdos563Struct.choose_two_odd" \
+  --theorem "Erdos563Struct.choose_two_succ" \
+  --theorem "Erdos563Struct.div_add_mul_cancel" \
+  --theorem "Erdos563Struct.step_divisions" \
+  --theorem "Erdos563Struct.winLo_add_winHi" \
+  --theorem "Erdos563Struct.winHi_sub_winLo" \
+  --theorem "Erdos563Struct.winHi_le_winLo_iff" \
+  --theorem "Erdos563Struct.winHi_add_one_eq_winLo_of" \
+  --theorem "Erdos563Struct.width_even_step" \
+  --theorem "Erdos563Struct.odd_width_lt" \
+  --theorem "Erdos563Struct.width_odd_step_down" \
+  --theorem "Erdos563Struct.width_odd_step_up" \
+  --theorem "Erdos563Struct.width_step_supercritical" \
+  --theorem "Erdos563Struct.width_two_step_down" \
+  --theorem "Erdos563Struct.width_two_step_up" \
+  --theorem "Erdos563Struct.dying_from_odd" \
+  --theorem "Erdos563Struct.dying_window_odd_thm" \
+  --theorem "Erdos563Struct.dying_window_even_thm" \
+  --theorem "Erdos563Struct.subcritical_from_odd" \
+  --theorem "Erdos563Struct.subcritical_window_odd_thm" \
+  --theorem "Erdos563Struct.subcritical_window_even_thm" \
+  --theorem "Erdos563Struct.supercritical_window_thm" \
+  --theorem "Erdos563Struct.F_gt_of_dead_window" \
+  --theorem "Erdos563Struct.window_of_alpha" \
+  --theorem "Erdos563Struct.F_gt_of_dichotomy_thm" \
+  --theorem "Erdos563Struct.F_ge_of_dichotomy_thm" \
+  --theorem "Erdos563Struct.mem_subsets" \
+  --theorem "Erdos563Struct.card_subsets" \
+  --theorem "Erdos563Struct.sum_boole_nat" \
+  --theorem "Erdos563Struct.sum_comm_het" \
+  --theorem "Erdos563Struct.sum_comm13_het" \
+  --theorem "Erdos563Struct.card_subsets_superset" \
+  --theorem "Erdos563Struct.sum_edgeCount_subsets" \
+  --theorem "Erdos563Struct.card_toFinset_of_mem_edgeFinset" \
+  --theorem "Erdos563Struct.choose_two_mul" \
+  --theorem "Erdos563Struct.adjacentPairs_card" \
+  --theorem "Erdos563Struct.count_subsets_two_edges" \
+  --theorem "Erdos563Struct.inter_card_of_adjacent" \
+  --theorem "Erdos563Struct.sum_edgeCount_sq_subsets_thm" \
+  --theorem "Erdos563Struct.sum_edgeCount_cast" \
+  --theorem "Erdos563Struct.sum_edgeCount_sq_cast" \
+  --theorem "Erdos563Struct.descFactorial_two'" \
+  --theorem "Erdos563Struct.descFactorial_three'" \
+  --theorem "Erdos563Struct.descFactorial_four'" \
+  --theorem "Erdos563Struct.choose_three_mul" \
+  --theorem "Erdos563Struct.choose_four_mul" \
+  --theorem "Erdos563Struct.cauchy_degrees_thm" \
+  --theorem "Erdos563Struct.Q_eq" \
+  --theorem "Erdos563Struct.Q_upper_thm" \
+  --theorem "Erdos563Struct.Q_nonneg" \
+  --theorem "Erdos563Struct.Q_identity_core" \
+  --theorem "Erdos563Struct.Q_identity_thm" \
+  --theorem "Erdos563Struct.Q_lower_thm" \
+  --theorem "Erdos563Struct.width_eq_of_nonempty" \
+  --theorem "Erdos563Struct.width_bound_subcritical_odd" \
+  --theorem "Erdos563Struct.width_bound_subcritical_even" \
+  --theorem "Erdos563Struct.width_bound_subcritical" \
+  --theorem "Erdos563Struct.subcritical_nonempty" \
+  --theorem "Erdos563Struct.C6_core" \
+  --theorem "Erdos563Struct.C6_main" \
+  --theorem "Erdos563Struct.C6_inequality_thm" \
+  --theorem "Erdos563Struct.E_bound_of_window" \
+  --theorem "Erdos563Struct.false_of_bounds_of_variance" \
+  --theorem "Erdos563Struct.false_of_subcritical_windows" \
+  --theorem "Erdos563Struct.F_gt_of_subcritical_window" \
+  --theorem "Erdos563Struct.F_gt_of_subcritical_thm" \
+  --theorem "Erdos563Struct.subcritical_of_delta" \
+  --theorem "Erdos563Struct.F_gt_of_delta_thm" \
+  --theorem "Erdos563Struct.delta_window_of_floor" \
+  --theorem "Erdos563Struct.F_gt_of_floor_two_delta_thm" \
   --theorem "Erdos563Struct.upstream_hasBalancedSubsets" \
   --theorem "Erdos563Struct.upstream_F" \
   --theorem "Erdos563Struct.hasBalancedSubsets_iff_card_eq" \
@@ -289,10 +362,26 @@ python3 -B scripts/lean_gate.py \
   --theorem "Erdos563Struct.erdos_563_uniform_window_bound" \
   --theorem "Erdos563Struct.seven_le_F_eight" \
   --theorem "Erdos563Struct.F_eight_seven_of_two_fifths" \
-  --theorem "Erdos563Struct.erdos_563_exact_small_values_complete"
-echo "PASS: the gate accepted the 219 declarations (173 theorems of the proof files, 2 bridge theorems, 44 public theorems)"
+  --theorem "Erdos563Struct.erdos_563_exact_small_values_complete" \
+  --theorem "Erdos563Struct.dying_window_odd" \
+  --theorem "Erdos563Struct.dying_window_even" \
+  --theorem "Erdos563Struct.subcritical_window_odd" \
+  --theorem "Erdos563Struct.subcritical_window_even" \
+  --theorem "Erdos563Struct.supercritical_window" \
+  --theorem "Erdos563Struct.F_gt_of_dichotomy" \
+  --theorem "Erdos563Struct.F_ge_of_dichotomy" \
+  --theorem "Erdos563Struct.sum_edgeCount_sq_subsets" \
+  --theorem "Erdos563Struct.cauchy_degrees" \
+  --theorem "Erdos563Struct.Q_identity" \
+  --theorem "Erdos563Struct.Q_upper" \
+  --theorem "Erdos563Struct.Q_lower" \
+  --theorem "Erdos563Struct.C6_inequality" \
+  --theorem "Erdos563Struct.F_gt_of_subcritical" \
+  --theorem "Erdos563Struct.F_gt_of_delta" \
+  --theorem "Erdos563Struct.F_gt_of_floor_two_delta"
+echo "PASS: the gate accepted the 307 declarations (245 theorems of the proof files, 2 bridge theorems, 60 public theorems)"
 
-echo "== 5. the check programs: self-tests, the exact small values for 3 <= n <= 8, chunk independence, the propagation recursion, the v0.2.0 checks"
+echo "== 5. the check programs: self-tests, the exact small values for 3 <= n <= 8, chunk independence, the propagation recursion, the v0.2.0 and v0.3.0 checks"
 rc=0
 python3 -B tools/erdos563_finite_values.py --self-test > "$tmp/selftest.txt" 2>&1 || rc=$?
 [ "$rc" -eq 10 ] && grep -q "planted violations caught: 8 of 8; controls passed: 8 of 8" "$tmp/selftest.txt" \
@@ -324,6 +413,15 @@ echo "PASS: the self-test of erdos563_window_death.py rejects its 13 planted vio
 python3 -B tools/erdos563_window_death.py --constants - > "$tmp/wd.txt" 2>/dev/null
 cmp "$tmp/wd.txt" data/e563_window_death.txt
 echo "PASS: the closed forms of the symmetric window, its exact death size and the exhaustive search for the n = 8 cell reproduce data/e563_window_death.txt"
+rc=0
+python3 -B tools/erdos563_regimes_variance.py --self-test > "$tmp/variance_selftest.txt" 2>&1 || rc=$?
+[ "$rc" -eq 10 ] && grep -q "planted violations caught: 8 of 8; controls passed: 8 of 8" "$tmp/variance_selftest.txt" \
+  || { cat "$tmp/variance_selftest.txt"; fail "the self-test of erdos563_regimes_variance.py (exit $rc)"; }
+[ "$(grep -c '^VIOLATION' "$tmp/variance_selftest.txt")" -eq 8 ] || fail "the self-test did not report 8 planted violations"
+echo "PASS: the self-test of erdos563_regimes_variance.py rejects its 8 planted violations, 8 controls pass"
+python3 -B tools/erdos563_regimes_variance.py --constants - > "$tmp/variance.txt" 2>/dev/null
+cmp "$tmp/variance.txt" data/e563_regimes_variance.txt
+echo "PASS: the symmetry of the propagated symmetric window (3 <= m <= 12, 40 sizes ahead, 3157 steps); the three window regimes with their closed forms and exact death sizes (every symmetric window of size 3 <= m <= 40: 2679 windows, 190 dying, 200 subcritical, 2289 supercritical, no exception); the first and second moments and Cauchy-Schwarz on the degrees (1158 graphs: every graph on n <= 5 vertices and ten seeded random graphs on each size 6 <= n <= 11); the exact two-term identity and its lower bound in their Lean form (the same graphs, every 4 <= j <= n + 2); the two bounds on the variance on real graphs in their true windows (5764 cases, both attained); the final inequality with the true widths of the propagated subcritical windows (m = 10..60, n from 100j to 500j: 2200 cases, right side over left at least 1.608) and under its crude hypotheses (n from 100j to 1000*100j on a sample of widths, with the monotonicity in the widths: 52146 cases, at least 1.603) reproduce data/e563_regimes_variance.txt; the proofs are the Lean theorems of Erdos563/Regimes.lean, Erdos563/Variance.lean and Erdos563/Subcritical.lean"
 
 echo "== 6. SHA256SUMS lists every file of the repository with its digest"
 python3 -I -B - <<'PY'

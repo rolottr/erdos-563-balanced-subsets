@@ -6,19 +6,21 @@ kernel checks are `lake build`, `leanchecker` and the out-of-band axiom audit of
 the statement match between Challenge.lean and Solution.lean that a registry makes is
 `lake comparator`. What this script adds is the link to the files of the project and to the upstream file:
 
-  1. the six definitions the statements reach (`HasBalancedSubsets`, `F`, `edgeCount`, `BalancedCard`,
-     `winLo`, `winHi`) are identical in Challenge.lean and in the project file that declares them, in the
-     same `variable` and `open scoped` context;
-  2. the 44 statements are identical in Challenge.lean, Solution.lean and the backing `*_thm` theorems of
-     the project files, each in the `variable` / `open scoped` context of its source file;
+  1. the nine definitions the statements reach (`HasBalancedSubsets`, `F`, `edgeCount`, `BalancedCard`,
+     `winLo`, `winHi`, `subsets`, `adjacentPairs`, `Q`) are identical in Challenge.lean and in the
+     project file that declares them, in the same `variable` and `open scoped` context;
+  2. the 60 statements (the 44 of v0.2.0 and the 16 added in v0.3.0) are identical in Challenge.lean,
+     Solution.lean and the backing `*_thm` theorems of the project files, each in the `variable` /
   3. the two upstream definitions are copied word for word: Erdos563/Upstream.lean repeats them from the
      pinned file FormalConjectures/ErdosProblems/563.lean (vendored under upstream/, byte for byte, its
      SHA-256 recorded in NOTICE), Erdos563/Definitions.lean repeats the same two definitions, and
      Challenge.lean repeats those of Erdos563/Definitions.lean (by 1); the pinned file still states
      `erdos_563` `by sorry` (open).
 
-Twelve negative controls at the end show that the comparison fails on a changed statement, a missing
-statement, a changed definition (`F`, `winLo`), a dropped `variable` line, a dropped `open scoped` line,
+Fourteen negative controls at the end show that the comparison fails on a changed statement (in the
+v0.1.1 statements and in a v0.3.0 statement), a missing
+statement, a changed definition (`F`, `winLo`), a dropped `variable` line (in an old section and in a
+v0.3.0 section), a dropped `open scoped` line,
 a Solution that differs from the Challenge, a changed upstream definition (in Upstream.lean and in the
 vendored file), a bridge theorem no longer proved by `rfl`, a changed digest in NOTICE, and an upstream
 statement that is no longer open.
@@ -36,13 +38,17 @@ NS = "Erdos563Struct"
 # definition -> the file that declares it
 DEFINITIONS = {"HasBalancedSubsets": "Erdos563/Definitions.lean", "F": "Erdos563/Definitions.lean",
                "edgeCount": "Erdos563/Definitions.lean", "BalancedCard": "Erdos563/Definitions.lean",
-               "winLo": "Erdos563/Propagation.lean", "winHi": "Erdos563/Propagation.lean"}
+               "winLo": "Erdos563/Propagation.lean", "winHi": "Erdos563/Propagation.lean",
+               "subsets": "Erdos563/Variance.lean", "adjacentPairs": "Erdos563/Variance.lean",
+               "Q": "Erdos563/Variance.lean"}
 # section of Challenge.lean / Solution.lean -> the source file whose public theorems it holds
 SECTIONS = {"Definitions": "Erdos563/Definitions.lean", "DoubleCount": "Erdos563/DoubleCount.lean",
             "Structural": "Erdos563/Structural.lean", "Propagation": "Erdos563/Propagation.lean",
             "Ramsey": "Erdos563/Ramsey.lean", "Table": "Erdos563/Table.lean",
-            "Symmetric": "Erdos563/Symmetric.lean", "Eight": "Erdos563/Eight.lean"}
-N_THEOREMS = 44
+            "Symmetric": "Erdos563/Symmetric.lean", "Eight": "Erdos563/Eight.lean",
+            "Regimes": "Erdos563/Regimes.lean", "Variance": "Erdos563/Variance.lean",
+            "Subcritical": "Erdos563/Subcritical.lean"}
+N_THEOREMS = 60
 
 
 def norm(s):
@@ -156,7 +162,7 @@ def check(challenge_text, solution_text, upstream_text, notice_text, upstream_le
     if upstream_lean is None:
         upstream_lean = (root / UPSTREAM_LEAN).read_text(encoding="utf-8")
 
-    # 1. the six definitions the statements reach: Challenge.lean == source file (text, variable, open)
+    # 1. the nine definitions the statements reach: Challenge.lean == source file (text, variable, open)
     pos_c = decl_positions(challenge_text)
     for name, source in DEFINITIONS.items():
         assert def_block(src[source], name) == def_block(challenge_text, name), f"Challenge.lean: definition {name} differs from {source}"
@@ -242,6 +248,11 @@ def main():
          {"notice": lambda t: re.sub(r"(SHA-256:\s*)([0-9a-f]{8})", r"\g<1>00000000", t, count=1)}),
         ("an upstream statement that is no longer open",
          {"upstream": lambda t: t.replace("atTop (nhds c) := by\n  sorry", "atTop (nhds c) := by\n  exact err", 1)}),
+        ("a changed v0.3.0 statement (F_gt_of_floor_two_delta: 10 ≤ m -> 11 ≤ m)",
+         {"challenge": lambda t: t.replace("    (m : ℕ) (hm : 10 ≤ m) (hmfloor : m = Nat.floor (2 / (1 - 2 * α)))\n",
+                                           "    (m : ℕ) (hm : 11 ≤ m) (hmfloor : m = Nat.floor (2 / (1 - 2 * α)))\n", 1)}),
+        ("a dropped variable line in a v0.3.0 section (Challenge: n no longer a section variable of Variance)",
+         {"challenge": lambda t: t.replace("section Variance\n\nvariable {n : ℕ}\n", "section Variance\n\n", 1)}),
     ]
     for label, mutate in controls:
         which = next(iter(mutate))

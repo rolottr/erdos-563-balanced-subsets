@@ -4,6 +4,8 @@ public import Erdos563.Table
 public import Erdos563.Ramsey
 public import Erdos563.Symmetric
 public import Erdos563.Eight
+public import Erdos563.Regimes
+public import Erdos563.Subcritical
 
 /-!
 # Witnesses for Erdős #563: non-vacuity and small values, by `decide`
@@ -159,6 +161,60 @@ example : (7 : ℝ) / 15 = (7 : ℝ) / (2 * 7 + 1) ∧ (10 / 21 : ℝ) = (10 : �
 
 /-- The window `[7, 8]` of size `6` of the last table cell propagates to `[14, 14]` at size `8`. -/
 example : winLo 6 7 2 = 14 ∧ winHi 6 8 2 = 14 := by decide
+
+/-! ### The v0.3.0 additions: the three regimes of a window and the constant-`2` bound -/
+
+/-- The instance `seven_le_F_of_two_fifths` of v0.1.1 is a dying window: the window `[7, 8]` at the
+size `6` has the width `σ = 1 < ⌊6/2⌋` (`k = 2`), and `dying_window_even` places its death at the
+size `6 + 2·1 + 2 = 10`, the value of the `decide` witness above. -/
+example : winHi 6 8 4 + 1 = winLo 6 7 4 := by
+  have h : (6 : ℕ).choose 2 = 15 := by decide
+  exact dying_window_even_thm 6 7 8 (by norm_num) (by norm_num [h]) 2 1 (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num [h])
+
+/-- The `2/5`-window `[15, 21]` of the size `9` (`(2/5) · 36 = 14.4`) has the width `6`, inside the
+subcritical range `[⌊9/2⌋, 9 − 2] = [4, 7]`: it is still non-empty at the size `100`. -/
+example : winLo 9 15 91 ≤ winHi 9 21 91 := by
+  have h : (9 : ℕ).choose 2 = 36 := by decide
+  exact (subcritical_window_odd_thm 9 15 21 (by norm_num) (by norm_num [h]) 4 6 (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num [h])).2 91
+
+/-- The hypotheses of `F_ge_of_dichotomy` hold together at the boundary (`m = 6`, `α = 2/5`:
+`(1 − 2α) · binom 6 2 = 3 = ⌊6/2⌋`). -/
+example : 6 < F 12 (2 / 5) := by
+  have h : (6 : ℕ).choose 2 = 15 := by decide
+  exact F_ge_of_dichotomy_thm 6 (2 / 5) (by norm_num) (by norm_num) (by norm_num [h]) (by norm_num)
+
+/-- The hypotheses of `F_gt_of_delta` hold together at the top of the subcritical range (`m = 10`,
+`α = 2/5`: `(1 − 2α) · binom 10 2 = 9 = m − 1` and `m/2 + 2 = 7 ≤ 9`). -/
+example : 10 < F 10100 (2 / 5) := by
+  have h : (10 : ℕ).choose 2 = 45 := by decide
+  exact F_gt_of_delta_thm 10 (2 / 5) (by norm_num) (by norm_num) (by norm_num [h]) (by norm_num [h])
+    (by norm_num)
+
+/-- The hypotheses of `F_gt_of_subcritical` hold together where `2/(1 − 2α)` is not an integer
+(`m = 16`, `α = 11/25`: the width of the window of size `16` is `120 − 2·52 − 2 = 14`, with
+`16/2 = 8 ≤ 14` and `14 + 2 = 16`). -/
+example : 16 < F 16100 (11 / 25) := by
+  have h : (16 : ℕ).choose 2 = 120 := by decide
+  exact F_gt_of_subcritical_thm 16 (11 / 25) (by norm_num) (by norm_num) (by norm_num [h])
+    (by norm_num [h]) (by norm_num)
+
+/-- The constant-`2` corollary where `2/(1 − 2α)` is an integer (`α = 2/5`: `m = ⌊10⌋ = 10`) and
+where it is not (`α = 11/25`: `m = ⌊50/3⌋ = 16`). -/
+example : 10 < F 10100 (2 / 5) ∧ 16 < F 16100 (11 / 25) := by
+  exact ⟨F_gt_of_floor_two_delta_thm (2 / 5) (by norm_num) (by norm_num) 10 (by norm_num)
+      (by norm_num) (by norm_num),
+    F_gt_of_floor_two_delta_thm (11 / 25) (by norm_num) (by norm_num) 16 (by norm_num)
+      (by norm_num) (by norm_num)⟩
+
+/-- The parameter of the constant-`2` corollary against that of the window method of v0.2.0
+(`2⌊(1 − α)/(1 − 2α)⌋ + 1`): `10` against `2·3 + 1 = 7` at `α = 2/5`, and `16` against
+`2·4 + 1 = 9` at `α = 11/25`. -/
+example : Nat.floor ((1 - 2 / 5 : ℝ) / (1 - 2 * (2 / 5 : ℝ))) = 3 ∧
+    Nat.floor (2 / (1 - 2 * (2 / 5 : ℝ))) = 10 ∧
+    Nat.floor ((1 - 11 / 25 : ℝ) / (1 - 2 * (11 / 25 : ℝ))) = 4 ∧
+    Nat.floor (2 / (1 - 2 * (11 / 25 : ℝ))) = 16 := by norm_num
 
 end Erdos563Struct
 

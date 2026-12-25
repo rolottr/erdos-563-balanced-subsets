@@ -5,7 +5,8 @@ and kept as delivered apart from the file paths, the private commit and the stat
 Lean `v4.37.0` the 32 compared theorems are declared with their public names in `Solution.lean` over backing
 theorems named `*_thm`; the names below are the public ones. No statement changed. Version 0.2.0 adds
 the statements of `Erdos563/Symmetric.lean` and `Erdos563/Eight.lean` (listed at the end); the statements
-of v0.1.1 are unchanged.
+of v0.1.1 are unchanged. Version 0.3.0 adds the statements of `Erdos563/Regimes.lean`, `Erdos563/Variance.lean`
+and `Erdos563/Subcritical.lean` (listed last); the statements of v0.1.1 and v0.2.0 are unchanged.
 
 Statement: the theorems of `Erdos563/{Definitions,DoubleCount,Structural,Propagation,Ramsey,Table}.lean`
 of the frozen second version of the proofs. Every one of them is a statement about `Erdos563Struct.F`, a verbatim copy
@@ -27,11 +28,17 @@ upstream file; `scripts/check_statements.py` compares that copy with the vendore
 Before the port, a bridge that also restated the main results with `Erdos563.F` (`*_upstream`) was
 checked against the FormalConjectures package itself.
 The gate (`scripts/lean_gate.py`, run by `verify.sh`): `RESULT: PASS`, standard axioms only, every one of the
-`173` theorems of the proof files, the 2 bridge identities and the 44 public theorems audited
+`245` theorems of the proof files, the 2 bridge identities and the 60 public theorems audited
 (`erdos_563_exact_small_values` and `F_eight_bounds` included).
 
 **The theorem `erdos_563` itself is not proved and nothing here is a claim about it.** The theorems
 are partial results about the same function `F`.
+
+Review status by version: the statements of v0.1.1, of the v0.2.0 additions and of the v0.3.0 additions were
+checked by independent blind statement checks (2026-12-22, 2026-12-24 and 2026-12-25); the back-translation below
+is the author's own, and the v0.3.0 statements were checked blind afterwards: the statement check of 2026-12-25
+found all sixty statements and nine definitions identical in the three places and non-vacuous, and asked for the
+corrections of the docstrings and of this record that are made in this version (`docs/v030_changes.md`).
 
 ## The statements in Lean, and what they say
 
@@ -145,3 +152,83 @@ size `D + 1` is `[a, b]`).
 
 Non-vacuity: `Witnesses.lean` holds the joint satisfiability of the hypotheses (`k = 7`, `α = 7/15`, `n = 30`;
 `k' = 8`) and `decide`-checked values of the closed forms at the instances `D = 15, 21` of v0.1.1.
+
+## The statements added in version 0.3.0 (`Erdos563/Regimes.lean`, `Erdos563/Variance.lean`, `Erdos563/Subcritical.lean`)
+
+Same notation. A *symmetric window* at the size `m` is an interval `[a, b]` of integers with `a + b = C(m,2)`; its
+width is `σ = b − a`; `winLo m a i` and `winHi m b i` are its propagated ends at the size `m + i` (the window is
+empty there when `winHi < winLo`). In the second block `G` is a graph on `Fin n` (its edges are red), `E` is its
+number of edges, `deg(v)` the degree of `v`, `e(X) = edgeCount G X`, `subsets n j` is the finset of `j`-subsets of
+`Fin n`, `adjacentPairs G` is the finset of ordered pairs of distinct edges of `G` that share a vertex, and
+`Q G j = ∑ X ∈ subsets n j, (n(n − 1) e(X) − j(j − 1) E)²`. Subtraction in `ℕ` is truncated.
+
+| Lean name | Plain statement |
+|---|---|
+| `dying_window_odd` | For `3 ≤ m`, `a + b = C(m,2)`, `1 ≤ k`, `m = 2k + 1`, `σ + 1 ≤ k` (that is, `σ < ⌊m/2⌋`), `2a + σ = C(m,2)`: `winHi m b (2σ + 1) + 1 = winLo m a (2σ + 1)`: the window is empty at the size `m + 2σ + 1`, by exactly one. |
+| `dying_window_even` | The same for `m = 2k + 2` with `σ ≤ k`, at the size `m + 2σ + 2`. |
+| `subcritical_window_odd` | For `3 ≤ m`, `a + b = C(m,2)`, `1 ≤ k`, `m = 2k + 1`, `k ≤ σ`, `σ + 1 ≤ 2k` (that is, `⌊m/2⌋ ≤ σ ≤ m − 2`), `2a + σ = C(m,2)`: for every `t`, `2 · winLo m a (2t) + (σ + t) = C(m + 2t, 2)` and `2 · winLo m a (2t + 1) + (σ + t + 1) = C(m + 2t + 1, 2)` (the width gains one at every odd step); and `winLo m a i ≤ winHi m b i` for every `i`: non-empty at every size. |
+| `subcritical_window_even` | For `3 ≤ m`, `a + b = C(m,2)`, `1 ≤ k`, `m = 2k + 2`, `k + 1 ≤ σ`, `σ + 2 ≤ 2k + 2` (that is, `⌊m/2⌋ ≤ σ ≤ m − 2`), `2a + σ = C(m,2)`: `2 · winLo m a 1 + σ = C(m + 1, 2)`; for every `t`, `2 · winLo m a (1 + 2t) + (σ + t) = C(m + 1 + 2t, 2)` and `2 · winLo m a (1 + 2t + 1) + (σ + t + 1) = C(m + 1 + 2t + 1, 2)`; and `winLo m a i ≤ winHi m b i` for every `i`. |
+| `supercritical_window` | For `3 ≤ m`, `a + b = C(m,2)` and `(m − 1) + 2a + s = C(m,2)` (the width is `σ = m − 1 + s ≥ m − 1`), for every `i`: `(m + i − 1) + 2 · winLo m a i ≤ C(m + i, 2)` and `winLo m a i ≤ winHi m b i`: non-empty at every size, with width at least `m + i − 1`. |
+| `F_gt_of_dichotomy` | For `3 ≤ m`: if every natural `e` with `α C(m,2) < e < (1 − α) C(m,2)` satisfies `f + 1 ≤ e` and `e + f + 2 ≤ C(m,2) + 1`, where `f = ⌊α C(m,2)⌋`, and `2(C(m,2) − 2f − 2) < 2⌊m/2⌋`, then `m + 2(C(m,2) − 2f − 2) + 2 ≤ n` implies `m < F n α`. For `0 ≤ α` the hypothesis on the integers is `window_of_alpha`. |
+| `F_ge_of_dichotomy` | For `0 ≤ α`, `3 ≤ m`: if `(1 − 2α) C(m,2) ≤ ⌊m/2⌋` and `n ≥ m + 2⌊m/2⌋`, then `m < F n α`. |
+| `sum_edgeCount_sq_subsets` | For `j ≥ 4`: `∑_{X ∈ subsets n j} e(X)² = E · C(n − 2, j − 2) + |adjacentPairs G| · C(n − 3, j − 3) + (|offDiag| − |adjacentPairs G|) · C(n − 4, j − 4)`, where `offDiag` is the finset of ordered pairs of distinct edges of `G`. |
+| `cauchy_degrees` | `4E² ≤ n · ∑_v deg(v)(deg(v) − 1) + 2nE`. |
+| `Q_identity` | For `4 ≤ j` and `j + 1 ≤ n`: `(n − 2)(n − 3) · Q G j = n(n − 1) C(n − 2, j − 2) (n − j)(n − j − 1) E (n(n − 1) − 2E) + C(n, j) j(j − 1)(j − 2)(n − j)(n − 1) (n ∑_v deg(v)(deg(v) − 1) + 2nE − 4E²)`. |
+| `Q_upper` | For `4 ≤ j`: if every `X ∈ subsets n j` satisfies `2 e(X) ≤ C(j,2) + σj` and `C(j,2) ≤ 2 e(X) + σj`, and `2E ≤ C(n,2) + σn`, `C(n,2) ≤ 2E + σn`, then `4 j(j − 1) Q G j ≤ n(n − 1) C(n − 2, j − 2) (n(n − 1) σj + j(j − 1) σn)²`. |
+| `Q_lower` | For `4 ≤ j`: `n(n − 1) C(n − 2, j − 2) (n − j)(n − j − 1) E (n(n − 1) − 2E) ≤ (n − 2)(n − 3) Q G j`. |
+| `C6_inequality` | For `10 ≤ m`, `j = 10m + 1`, `100j ≤ n`, `2σj ≤ j + m − 3`, `2σn ≤ n + m − 3`: `2(n − 2)(n − 3)(n(n − 1) σj + j(j − 1) σn)² < j(j − 1)(n − j)(n − j − 1)(n²(n − 1)² − 4σn²)`. An inequality between integers; no graph occurs in it. |
+| `F_gt_of_subcritical` | For `0 ≤ α`, `10 ≤ m`: if `⌊m/2⌋ ≤ σ ≤ m − 2`, where `σ = C(m,2) − 2⌊α C(m,2)⌋ − 2` is the width of the `α`-window of size `m`, and `n ≥ 100(10m + 1)`, then `m < F n α`. |
+| `F_gt_of_delta` | For `0 ≤ α`, `10 ≤ m`: if `⌊m/2⌋ + 2 ≤ (1 − 2α) C(m,2) ≤ m − 1` and `n ≥ 100(10m + 1)`, then `m < F n α`. |
+| `F_gt_of_floor_two_delta` | For `0 ≤ α < 1/2`, `10 ≤ m`, `m = ⌊2/(1 − 2α)⌋` and `n ≥ 100(10m + 1)`: `m < F n α`. |
+
+Boundary cases and what would make them trivially true:
+
+- **The three ranges are exhaustive and exclusive.** `dying_window_odd` needs `σ ≤ k − 1`, `subcritical_window_odd`
+  `k ≤ σ ≤ 2k − 1` (`hσ : σ + 1 ≤ 2 * k`) and `supercritical_window` `σ ≥ m − 1 = 2k`; at `m = 2k + 1` these are
+  `σ < k`, `k ≤ σ ≤ 2k − 1` and `σ ≥ 2k`: every width. The even statements agree: `σ ≤ k`, `k + 1 ≤ σ ≤ 2k`, `σ ≥ 2k + 1`.
+- **"At no earlier size"** is not in the two compared death theorems: they state the emptiness at the size
+  `m + 2σ + 1` or `m + 2σ + 2` only. That the window is non-empty at every earlier size is the auxiliary theorem
+  `dying_from_odd` (the width `σ − t` at the sizes `m + 2t`), which is audited by the gate but not compared.
+- **`F_gt_of_dichotomy` is stated for every real `α`** with its window hypothesis made explicit. For `α < 0` the
+  `α`-window contains `0`, `Nat.floor (α C(m,2)) = 0`, and the hypothesis `1 ≤ e` fails for `e = 0`: the theorem is
+  vacuous there. For `α ≥ 1/2` the window is empty, the truncated width is `0`, and the conclusion is the true
+  `m < n + 1`. It says something new for `0 ≤ α < 1/2`. **`F_ge_of_dichotomy`** has `0 ≤ α` as a hypothesis; for
+  `α ≥ 1/2` its conclusion is again the trivial `m < n + 1`. Its condition is `(1 − 2α)(m − 1) ≤ 1` for even `m`
+  and `(1 − 2α) m ≤ 1` for odd `m`: it gives `m < F n α` at least throughout `m ≤ 1/(1 − 2α)`, and for even `m`
+  throughout `m ≤ 1 + 1/(1 − 2α)`; it does not cover an odd `m` with `1/(1 − 2α) < m ≤ 1 + 1/(1 − 2α)` (for
+  `α = 7/18` and `m = 5`, `(1 − 2α) C(5,2) = 20/9 > 2 = ⌊5/2⌋`).
+- **The second-moment statements** are stated with truncated subtraction and with binomial coefficients that vanish
+  when the lower argument exceeds the upper one; for `j > n` both sides of `sum_edgeCount_sq_subsets` and `Q_lower`
+  are `0` and `Q_upper` has an empty hypothesis on the `j`-subsets but is still true (its proof does not use `j ≤ n`).
+  Their content is for `4 ≤ j ≤ n`. `Q_identity` is stated for `j + 1 ≤ n`; at `j = n` both of its terms vanish
+  as well (each carries the factor `n − j`), but the statement is not made there.
+- **`F_gt_of_subcritical` and `F_gt_of_delta` for `α ≥ 1/2`:** the hypotheses `⌊m/2⌋ ≤ σ` (with `m ≥ 10`) and
+  `⌊m/2⌋ + 2 ≤ (1 − 2α) C(m,2)` fail there, since the window is empty (`σ = 0`) and `(1 − 2α) C(m,2) ≤ 0`. Their
+  content is for `0 ≤ α < 1/2`. The lower bounds are not trivial: `F n α` is a number below `n + 1` on that range
+  at these sizes (for example `F(8, 2/5) = 7` by `erdos_563_exact_small_values_complete`).
+- **`F_gt_of_delta` covers slightly less than the subcritical range:** with `σ = C(m,2) − 2⌊α C(m,2)⌋ − 2` one has
+  `(1 − 2α) C(m,2) − 2 ≤ σ < (1 − 2α) C(m,2)`, so `⌊m/2⌋ + 2 ≤ (1 − 2α) C(m,2) ≤ m − 1` implies `m/2 ≤ σ ≤ m − 2`
+  (`subcritical_of_delta`, auxiliary). No theorem states `m < F n α` for every `m` with `(1 − 2α) C(m,2) ≤ m − 1`
+  at once: between the dying range and the range of `F_gt_of_delta` there is a strip of widths that neither
+  covers. The corollary `F_gt_of_floor_two_delta` is stated for the single largest `m` of the family,
+  `m = ⌊2/(1 − 2α)⌋`, where `delta_window_of_floor` (auxiliary) proves that `m` lies in the range of
+  `F_gt_of_delta`; the smaller `m` follow from it because `F n α` is one number.
+- **No colouring is constructed.** The five new lower bounds on `F` are obstructions: they say that no colouring
+  of `K_n` is balanced at the threshold `m`.
+
+Non-vacuity (`Erdos563/Witnesses.lean`): `dying_window_even` at the v0.1.1 instance (`m = 6`, `[7, 8]`, `σ = 1`,
+death at the size `10`, the value of an older `decide` witness); `subcritical_window_odd` at the `2/5`-window
+`[15, 21]` of the size `9` (`k = 4`, `σ = 6`), non-empty at the size `100`; `F_ge_of_dichotomy` at its boundary
+(`6 < F 12 (2/5)`, where `(1 − 4/5) · 15 = 3 = ⌊6/2⌋`); `F_gt_of_delta` at the top of its range
+(`10 < F 10100 (2/5)`, where `(1 − 4/5) · 45 = 9 = m − 1`); `F_gt_of_subcritical` and `F_gt_of_floor_two_delta`
+where `2/(1 − 2α)` is and is not an integer (`10 < F 10100 (2/5)`, `16 < F 16100 (11/25)`); and the parameters of
+the constant-`2` corollary against those of v0.2.0 (`10` against `7` at `α = 2/5`, `16` against `9` at
+`α = 11/25`). The statements without hypotheses on `α` and `m` (`sum_edgeCount_sq_subsets` for `j ≥ 4`,
+`cauchy_degrees`, `Q_identity` for `4 ≤ j ≤ n − 1`, `Q_lower`, `Q_upper` under its window hypothesis) hold for every
+graph; the exact check program `tools/erdos563_regimes_variance.py` evaluates them on every graph on `n ≤ 5`
+vertices and on seeded random graphs on `n ≤ 11`.
+
+**Back-translation by the author; blind-checked afterwards.** The table above is the author's own reading of the
+Lean statements of v0.3.0. An independent proof-blind back-translation of the same statements was made on
+2026-12-25 by a statement check of another model family (verdict: match, non-vacuous, all sixty statements); its
+findings on the docstrings and on this record are corrected in this version (`docs/v030_changes.md`).

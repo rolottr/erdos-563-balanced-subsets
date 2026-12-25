@@ -1,19 +1,29 @@
-# Erdős Problem #563 (Balanced 2-Colourings of Kₙ): Window-Propagation Bounds, the Values of F(n, α) for n ≤ 8, and a Uniform Window-Death Theorem — Lean 4 Proofs
+# Erdős Problem #563 (Balanced 2-Colourings of Kₙ): Window-Propagation Lower Bounds, the Values of F(n, α) for n ≤ 8, a Uniform Window-Death Theorem, the Three Window Regimes, and a Second-Moment Lower Bound — Lean 4 Proofs
 
-**Version 0.2.0. Preliminary.** It adds two results to v0.1.1 and changes none of its thirty-two compared
-statements: **a uniform window-death theorem** for every odd `D` (the `(D, 2D)` observation of v0.1.1 is now a
-theorem, with the lower bound `D + 2 ≤ F(n, α)` for `n ≥ 2D`, `α ≥ (D − 1)/(2D)`, above the Ramsey bound), and
-**the last bracketed cell of the `n ≤ 8` table** (`F(8, α) = 7` on `[2/5, 7/15)`), so that all thirty cells are exact.
-The v0.1.1 proofs pass the mechanical gate (kernel, kernel replay, axiom audit) and a comparator dry run; the frozen
-v0.1.1 proofs were checked by two independent blind AI reviews (a proof-blind statement check and an adversarial
-review). The v0.2.0 additions (two new files, twelve new compared theorems) pass the same mechanical gate, the
-comparator and the two independent kernels, and were reviewed blind in the same two forms on 2026-12-24: both
-reviews found the statements, the definitions, the proofs and the gate records sound and asked for corrections of
-wording and packaging only. Those corrections are made in this version: no statement, no definition and no proof
-changed, and the reviews were made before them. No human mathematician has reviewed the proofs. Two snapshots are
-involved for v0.1.1: the blind reviews were made on the frozen `v4.34.1` source; this repository builds `v4.37.0`,
-which differs from it by the module-system port and one proof edit in `es_aux` (recorded below). The asymptotic
-statement `erdos_563` stays open and is not claimed.
+**Version 0.3.0. Preliminary.** It adds two results to v0.2.0 and changes none of its forty-four compared
+statements: **the exact three-regime dichotomy of a symmetric window** under the deletion-identity propagation
+(dying, subcritical, supercritical, with the exact death size), which shows that the window-propagation method of
+v0.1.1–v0.2.0 proves `m < F(n, α)` exactly for the dying `α`-windows, so that its constant `1` in `(1 − 2α)⁻¹` is the
+ceiling of that method; and **a second-moment obstruction in the subcritical range**, which gives
+`m < F(n, α)` there for `m ≥ 10` and `n ≥ 100(10m + 1)` and hence `⌊2/(1 − 2α)⌋ < F(n, α)` for `⌊2/(1 − 2α)⌋ ≥ 10`
+(that is, for `2/5 ≤ α < 1/2`) and `n ≥ 100(10⌊2/(1 − 2α)⌋ + 1)`: the constant `2` in `(1 − 2α)⁻¹`. The v0.3.0 additions
+(three new files, sixteen new compared theorems) pass the mechanical gate (kernel, kernel replay, axiom audit), the
+comparator dry run and the two independent kernels, and were reviewed blind on 2026-12-25 in the same two forms as
+v0.2.0 (a proof-blind statement check and an adversarial review): between them they cover the sixty statements and
+the nine definitions (match, non-vacuous), the proofs, the Gate-0 record, the metadata, the prior-work record and the
+kernel replays, and both asked for corrections of docstrings, wording and packaging only. Those corrections are made
+in this version: no Lean statement, no definition and no proof body changed, and the reviews were made before them.
+The mathematics is elementary: a step of the recursion is one division, and the second-order argument is a count of
+pairs of edges with Cauchy–Schwarz; no new mathematics is claimed. The earlier versions: the v0.1.1 proofs pass the
+mechanical gate and a comparator dry run, and the frozen v0.1.1 proofs were checked by two independent blind AI
+reviews (a proof-blind statement check and an adversarial review). The v0.2.0 additions (two new files, twelve new compared theorems) pass
+the same mechanical gate, the comparator and the two independent kernels, and were reviewed blind in the same two
+forms on 2026-12-24: both reviews found the statements, the definitions, the proofs and the gate records sound and
+asked for corrections of wording and packaging only; those corrections are made in v0.2.0 and kept here: no
+statement, no definition and no proof changed, and the reviews were made before them. No human mathematician has
+reviewed the proofs. Two snapshots are involved for v0.1.1: the blind reviews were made on the frozen `v4.34.1`
+source; this repository builds `v4.37.0`, which differs from it by the module-system port and one proof edit in
+`es_aux` (recorded below). The asymptotic statement `erdos_563` stays open and is not claimed.
 
 [Erdős Problem #563](https://www.erdosproblems.com/563) asks whether, for every $0 \le \alpha < 1/2$, the least $m$
 such that some red-blue colouring of $K_n$ has more than $\alpha\binom{|X|}{2}$ edges of each colour inside every
@@ -29,12 +39,17 @@ settle it and does not touch the asymptotic question.** It contains three things
    every odd $D$ the symmetric window of size $D + 1$ at $\alpha = (D-1)/(2D)$ first dies at size $2D$, so
    $D + 2 \le F(n,\alpha)$ for $n \ge 2D$, $\alpha \ge (D-1)/(2D)$; in closed form
    $2\lfloor(1-\alpha)/(1-2\alpha)\rfloor + 1 \le F(n,\alpha)$ for $n \ge 4\lfloor(1-\alpha)/(1-2\alpha)\rfloor - 2$,
-   above the Ramsey bound at those sizes. The mathematics is elementary double counting; no new
-   mathematics is claimed.
+   above the Ramsey bound at those sizes; and **(v0.3.0)** the exact three-regime dichotomy of every symmetric
+   window (dying / subcritical / supercritical), and the second-moment obstruction in the subcritical range:
+   $\lfloor 2/(1-2\alpha)\rfloor < F(n,\alpha)$ for $\lfloor 2/(1-2\alpha)\rfloor \ge 10$ and
+   $n \ge 100(10\lfloor 2/(1-2\alpha)\rfloor + 1)$, against
+   $2\lfloor(1-\alpha)/(1-2\alpha)\rfloor + 1 \le F(n,\alpha)$ of v0.2.0. The mathematics is elementary double
+   counting (and, in v0.3.0, a count of pairs of edges with Cauchy–Schwarz); no new mathematics is claimed.
 2. **An exhaustive search** (`tools/`, `data/`): every colouring of $K_n$ for $n \le 8$ enumerated by a C program
    and cross-checked by pure Python up to $n = 7$; it finds the values that Lean proves and a finite check of the
    propagation recursion on odd $D \le 399$ that v0.2.0 turns into a theorem for every odd $D$; v0.2.0 adds a
-   check program for its own two results.
+   check program for its own two results; v0.3.0 adds one for the three window regimes and the second-moment
+   identities.
 3. **A one-command check** (`verify.sh`) that replays every module in the kernel, audits the axioms of every
    theorem out of band, and reruns the search.
 
@@ -88,8 +103,8 @@ value $n + 1$ means "no colouring of $K_n$ works".
 
 Everything in this section is proved in Lean 4 (Lean and Mathlib `v4.37.0`, Lean's module system), replayed by the
 toolchain's `leanchecker`, and audited out of band for axioms: only `propext`, `Quot.sound` and `Classical.choice`
-occur. There is no `sorry`, `admit` or `native_decide` in the proof files. The nine files of `Erdos563/` hold
-`173` theorems; the `44` named below are declared with their public names in `Solution.lean` over
+occur. There is no `sorry`, `admit` or `native_decide` in the proof files. The twelve proof files of `Erdos563/` hold
+`245` theorems; the `60` named below are declared with their public names in `Solution.lean` over
 backing theorems (`*_thm`) of those files, and `Challenge.lean` states them over Mathlib only. Write $C(k,2)$ for
 $\binom{k}{2}$ and $e(X)$ for the number of red edges inside $X$.
 
@@ -132,7 +147,8 @@ recursion `winLo`/`winHi` (`Erdos563/Witnesses.lean` lists the numbers); the rou
 the window die. **What these are:** explicit, constant-free, kernel-checked finite lower bounds at concrete
 $(n, \alpha)$. **What they are not:** a bound with a general dependence of $F$ on $\alpha$: none of these five
 theorems says anything of the form $F(n,\alpha) \ge c/(1-2\alpha)$, and none is claimed for them. (The uniform
-window theorem below gives such a bound, with $c = 1$; see under **What is not claimed**.)
+window theorem below and the dichotomy of v0.3.0 give such a bound, with $c = 1$; the second-moment bound of
+v0.3.0 gives it with $c = 2$ for much larger $n$; see under **What is not claimed**.)
 
 **The uniform window-death theorem** (v0.2.0, `Erdos563/Symmetric.lean`). For an odd `D = 2k + 1` put
 `α₀ = (D − 1)/(2D) = k/(2k + 1)`; the `α₀`-window of size `D + 1 = 2k + 2` is `[k² + k + 1, k² + 2k]`, a symmetric
@@ -160,6 +176,79 @@ below the size `2D`, the bound in `D`, the bound `F_ge_of_floor` with the parame
 comparison. The family consists of explicit bounds growing linearly in `n` along `n = 4k + 2`; the only dependence
 on `α` it gives is the bound `2⌊(1 − α)/(1 − 2α)⌋ + 1` of order $(1-2\alpha)^{-1}$, weaker than the classical one
 (see **What is not claimed**).
+
+**The three regimes of a symmetric window** (v0.3.0, `Erdos563/Regimes.lean`). An `α`-window is symmetric: for
+`0 ≤ α` and `m ≥ 3` every integer `e` with `α·C(m,2) < e < (1 − α)·C(m,2)` lies in `[f + 1, C(m,2) − f − 1]`, where
+`f = ⌊α·C(m,2)⌋` (`Erdos563Struct.window_of_alpha`), and a window `[a, b]` with `a + b = C(m,2)` of width
+`σ = b − a` stays symmetric under the propagation: `winLo m a i + winHi m b i = C(m + i, 2)` at every step `i`
+(`Erdos563Struct.winLo_add_winHi`), so its propagated window is described by its width alone. The behaviour depends
+only on `m` and `σ`, and there are exactly three regimes:
+
+| regime | condition | what the Lean theorems say |
+|---|---|---|
+| dying | `σ < ⌊m/2⌋` | the window is empty at the size `m + 2σ + 1` (`m = 2k + 1`, `σ ≤ k − 1`: `Erdos563Struct.dying_window_odd`) or `m + 2σ + 2` (`m = 2k + 2`, `σ ≤ k`: `Erdos563Struct.dying_window_even`), by exactly one (`winHi + 1 = winLo`); the auxiliary `dying_from_odd` gives the width `σ − t` at the sizes `m + 2t` and `σ − t − 1` one size later, so the window is non-empty at every earlier size |
+| subcritical | `⌊m/2⌋ ≤ σ ≤ m − 2` | the width is `σ + t` at the sizes `m + 2t` (even `m`: `m + 1 + 2t`) and `σ + t + 1` one size later, and the window is non-empty at every size (`Erdos563Struct.subcritical_window_odd`, `Erdos563Struct.subcritical_window_even`) |
+| supercritical | `σ ≥ m − 1` | non-empty at every size, and the width at the size `m + i` is at least `m + i − 1` (`Erdos563Struct.supercritical_window`) |
+
+So the death criterion `F_gt_of_window_dead` of v0.1.1 applies to a symmetric window exactly in the dying regime:
+the window-propagation method proves `m < F(n, α)` for the dying `α`-windows and for no other.
+`Erdos563Struct.F_gt_of_dichotomy`: for `m ≥ 3`, if every integer strictly inside the `α`-window of size `m` lies
+in `[f + 1, C(m,2) − f − 1]` and the width `σ = C(m,2) − 2f − 2` satisfies `2σ < 2⌊m/2⌋`, then `m < F(n, α)` once
+`n ≥ m + 2σ + 2` (for `0 ≤ α` the hypothesis on the integers is `window_of_alpha`; for `α < 0` the `α`-window is all
+of `[0, C(m,2)]` and the hypothesis fails). In terms of `α`, `Erdos563Struct.F_ge_of_dichotomy`: `0 ≤ α`, `m ≥ 3`,
+`(1 − 2α)·C(m,2) ≤ ⌊m/2⌋` and `n ≥ m + 2⌊m/2⌋` imply `m < F(n, α)`. Since `C(m,2) = m(m − 1)/2`, the last
+condition is `(1 − 2α)(m − 1) ≤ 1` for even `m` and `(1 − 2α)·m ≤ 1` for odd `m`: in both cases it gives
+`m < F(n, α)` at least throughout `m ≤ 1/(1 − 2α)`, and for even `m` throughout `m ≤ 1 + 1/(1 − 2α)` (with `m ≥ 3`):
+a dependence of order $(1-2\alpha)^{-1}$ with the constant `1`, in one statement for every `α`. The uniform family of v0.2.0 is the case `m = D + 1` with `D` odd and
+`α ≥ (D − 1)/(2D)`: there the width is `σ = (D − 3)/2` and `F_gt_of_dichotomy` needs `n ≥ m + 2σ + 2 = 2D`, the
+death size of v0.2.0. **What this is:** the exact range of validity of the window method: constant `1` in
+$(1-2\alpha)^{-1}$ is its ceiling, since no subcritical or supercritical window ever dies. **What it is not:** a
+better constant; that needs the second moment.
+
+**The second-moment obstruction: the constant `2`** (v0.3.0, `Erdos563/Variance.lean`, `Erdos563/Subcritical.lean`).
+In the subcritical range the propagated window never dies, so the first-order argument gives nothing; the second
+moment of the edge counts of the `j`-subsets does. Write `E` for the number of red edges of the colouring (the graph
+`G` on `Fin n`), `T = ∑_v deg(v)(deg(v) − 1)`, `N₂ = n(n − 1)`, `J₂ = j(j − 1)`, and
+`Q = ∑_{|X| = j} (N₂ e(X) − J₂ E)²` (`Erdos563Struct.Q`).
+
+| Declaration | Statement |
+|---|---|
+| `Erdos563Struct.sum_edgeCount_sq_subsets` | `j ≥ 4`: `∑ e(X)² = E·C(n − 2, j − 2) + T·C(n − 3, j − 3) + (E² − E − T)·C(n − 4, j − 4)`. The ordered pairs of edges are counted by the size of their union: `2` (the same edge), `3` (two adjacent edges, `Erdos563Struct.adjacentPairs`, of which there are `T`) or `4` (two disjoint edges, `E² − E − T` of them). |
+| `Erdos563Struct.cauchy_degrees` | `4E² ≤ n·T + 2nE`: Cauchy–Schwarz on the degrees, whose sum is `2E`. |
+| `Erdos563Struct.Q_identity` | `4 ≤ j ≤ n − 1`: `(n − 2)(n − 3)·Q = N₂·C(n − 2, j − 2)·(n − j)(n − j − 1)·E·(N₂ − 2E) + C(n, j)·J₂·(j − 2)(n − j)(n − 1)·(nT + 2nE − 4E²)`. An exact identity. |
+| `Erdos563Struct.Q_lower` | `j ≥ 4`: `N₂·C(n − 2, j − 2)·(n − j)(n − j − 1)·E·(N₂ − 2E) ≤ (n − 2)(n − 3)·Q`: the identity and `cauchy_degrees`. |
+| `Erdos563Struct.Q_upper` | If every `j`-set has `2e(X)` within `σj` of `C(j,2)` and `2E` lies within `σn` of `C(n,2)`: `4·J₂·Q ≤ N₂·C(n − 2, j − 2)·(N₂σj + J₂σn)²`. |
+| `Erdos563Struct.C6_inequality` | For `m ≥ 10`, `j = 10m + 1`, `n ≥ 100j`, `2σj ≤ j + m − 3`, `2σn ≤ n + m − 3`: `2(n − 2)(n − 3)(N₂σj + J₂σn)² < J₂(n − j)(n − j − 1)(N₂² − 4σn²)`. An inequality between integers, with no graph in it. |
+
+The argument: suppose a colouring of `K_n` is balanced at the threshold `m`, and the `α`-window of size `m` is a
+symmetric window `[a, b]` of width `σ` with `⌊m/2⌋ ≤ σ ≤ m − 2`. By `edgeCount_in_propagated_window` every `j`-set
+lies in the propagated window at the size `j`, and the whole graph in the one at the size `n`; in the subcritical
+regime those windows have widths `σj`, `σn` with `2σj ≤ j + m − 3` and `2σn ≤ n + m − 3` (`width_bound_subcritical`).
+`Q_lower` and `Q_upper` sandwich `Q`, and the window of `E` gives `N₂² − 4σn² ≤ 8E(N₂ − 2E)` (`E_bound_of_window`);
+multiplied out, the two bounds on `Q` force `J₂(n − j)(n − j − 1)(N₂² − 4σn²) ≤ 2(n − 2)(n − 3)(N₂σj + J₂σn)²`
+(`false_of_bounds_of_variance`), which `C6_inequality` denies at `j = 10m + 1`, `n ≥ 100j` (`m ≥ 10`)
+(`false_of_subcritical_windows` puts the pieces together; it is not a compared theorem). Hence:
+
+* `Erdos563Struct.F_gt_of_subcritical`: for `0 ≤ α`, `m ≥ 10`, `n ≥ 100(10m + 1)`, if the `α`-window of size `m`
+  has the width `σ = C(m,2) − 2⌊α·C(m,2)⌋ − 2` with `⌊m/2⌋ ≤ σ ≤ m − 2`, then `m < F(n, α)`: the whole subcritical
+  range.
+* `Erdos563Struct.F_gt_of_delta`: the same when `⌊m/2⌋ + 2 ≤ (1 − 2α)·C(m,2) ≤ m − 1` (a range slightly narrower than
+  the subcritical one, an effect of the floors).
+* `Erdos563Struct.F_gt_of_floor_two_delta`: for `0 ≤ α < 1/2` with `m = ⌊2/(1 − 2α)⌋ ≥ 10` and `n ≥ 100(10m + 1)`:
+  `m < F(n, α)`, i.e. `F(n, α) > 2/(1 − 2α)`.
+
+That is what the Lean theorems give. Against v0.2.0: `2⌊(1 − α)/(1 − 2α)⌋ + 1 ≤ F(n, α)` for
+`n ≥ 4⌊(1 − α)/(1 − 2α)⌋ − 2` is of order $(1-2\alpha)^{-1}$ with the constant `1`; v0.3.0 gives the constant `2`,
+for `n ≥ 100(10⌊2/(1 − 2α)⌋ + 1)`. At `α = 2/5`: `7 ≤ F(n, 2/5)` for `n ≥ 10` (v0.2.0), and `11 ≤ F(n, 2/5)` for
+`n ≥ 10100` (v0.3.0). At `α = 11/25`: `9 ≤ F(n, α)` for `n ≥ 14`, and `17 ≤ F(n, α)` for `n ≥ 16100`. At
+`n = 100(10m + 1)` the Erdős–Szekeres bound `log n / log 4` of this repository is below `m − 3`, since
+`100(10m + 1) < 4^{m − 3}` for `m ≥ 10` (an elementary remark, not a Lean theorem here), against the bound `m + 1`
+of this section. The threshold `n ≥ 100(10m + 1)` is the one the proof reaches by crude estimates; it is not meant
+to be sharp. **What this is:** a uniform lower bound on `F(n, α)` of order $(1-2\alpha)^{-1}$ with the constant
+`2`, by an exact second-moment identity, Cauchy–Schwarz and an integer inequality. **What it is not:** a bound with
+the classical dependence $(1-2\alpha)^{-2}$ (see **What is not claimed**), a statement about the `n` below
+`100(10m + 1)`, or new mathematics: a second-moment count with Cauchy–Schwarz is a standard technique of
+discrepancy arguments.
 
 **The table for $3 \le n \le 8$** (`Erdos563Struct.erdos_563_exact_small_values`: all thirty cells in one statement;
 `Erdos563Struct.F_eight_bounds`: the bracket, kept as in v0.1.1; v0.2.0:
@@ -198,6 +287,12 @@ independent set, so $F(n, 0)$ is the inverse diagonal Ramsey function.
 **Non-vacuity.** `Erdos563/Witnesses.lean` holds `decide`-checked witnesses: the thresholds are real numbers, the
 size bounds hold together at $n = 42$, the `edgeCount` of the concrete colourings is what the table says, and the
 propagated windows take the values listed above (for example `winLo 16 57 14 = 218` and `winHi 16 63 14 = 217`).
+For v0.3.0: the instance `seven_le_F_of_two_fifths` of v0.1.1 is a dying window (`[7, 8]` at the size `6`, width
+`1 < ⌊6/2⌋`) whose death `dying_window_even` places at the size `10`, the value of the `decide` witness; the `2/5`-window
+`[15, 21]` of the size `9` is subcritical and still non-empty at the size `100`; and the hypotheses of the new lower
+bounds on `F` hold together at their instances: `6 < F(12, 2/5)` (`F_ge_of_dichotomy` at its boundary),
+`10 < F(10100, 2/5)` (`F_gt_of_delta`, `F_gt_of_floor_two_delta`), `16 < F(16100, 11/25)`
+(`F_gt_of_subcritical`, `F_gt_of_floor_two_delta`, where `2/(1 − 2α)` is not an integer).
 
 **Statement fidelity.** `HasBalancedSubsets` and `F` are the upstream definitions word for word, three ways:
 `Erdos563/Upstream.lean` repeats the two definitions from the pinned file (a verbatim copy is kept under
@@ -206,9 +301,11 @@ proves by `rfl` that `Erdos563Struct.HasBalancedSubsets` and `Erdos563Struct.F` 
 theorem of this repository about `Erdos563Struct.F` is a theorem about the upstream `Erdos563.F`. Before the port to
 `v4.37.0` the same identities were checked against the FormalConjectures package itself. The repository imports
 Mathlib only and does not depend on that package; nothing is claimed about the statement `erdos_563` itself. The
-match between the `44` statements of `Challenge.lean`, `Solution.lean` and the backing theorems is a text
+match between the `60` statements of `Challenge.lean`, `Solution.lean` and the backing theorems is a text
 comparison made by `scripts/check_statements.py`; a registry's comparator (`lake comparator --config comparator.json`)
-checks it in Lean. Its dry run prints `Your solution is okay!`.
+checks it in Lean. Its dry run prints `Your solution is okay!`. The project definitions `subsets`, `adjacentPairs`
+and `Q` are the entry's own, like `edgeCount`, `BalancedCard`, `winLo` and `winHi`, and are restated in
+`Challenge.lean` from `Erdos563/Variance.lean` with text identical to the project file.
 
 ## What is computer-verified, not kernel-checked
 
@@ -238,6 +335,21 @@ every profile (`--self-test` plants eight violations and expects each to be caug
   thresholds of the v0.1.1 instances (`3, 5, 7, 13, 17, 23` at `α = 0, 1/3, 2/5, 5/11, 7/15, 10/21`).
   `--self-test` plants thirteen
   violations (`data/e563_window_death_selftest.txt`). The Lean proofs do not use this program.
+- **The v0.3.0 check program** (`tools/erdos563_regimes_variance.py`, `data/e563_regimes_variance.txt`): the
+  symmetry of the propagated symmetric window (every window with `a ≤ C(m,2)/4` of size `3 ≤ m ≤ 12`, 40 sizes
+  ahead, 3157 steps); the three regimes with the closed forms of their widths and their exact death sizes (every
+  symmetric window of size `3 ≤ m ≤ 40`: 2679 windows, 190 dying, 200 subcritical, 2289 supercritical, 200 sizes
+  ahead for `m ≤ 24` and 60 beyond; no exception); the first- and second-moment identities and Cauchy–Schwarz on the
+  degrees (1158 graphs: every graph on `n ≤ 5` vertices and ten seeded random graphs on each size `6 ≤ n ≤ 11`);
+  the exact two-term identity `Q_identity` and the lower bound `Q_lower` in their Lean form, with truncated
+  subtraction (the same graphs, every `4 ≤ j ≤ n + 2`); the two bounds `Q_lower` and `Q_upper` on real graphs, in
+  the symmetric window of each size whose width is the true range of the edge counts (every graph on `n ≤ 5` and
+  seeded random graphs on `6 ≤ n ≤ 8`; 5764 cases, both bounds attained); the final inequality `C6_inequality` at
+  `j = 10m + 1` for `m = 10..60` with the true widths of the propagated subcritical windows and `n` from `100j` to
+  `500j` (2200 cases; the right side over the left is at least `1.608`), and under its own crude hypotheses for
+  `n` from `100j` to `1000·100j` on a sample of widths, with the monotonicity in the widths that makes the largest
+  widths the worst case (52146 cases; at least `1.603`). `--self-test` plants eight violations
+  (`data/e563_regimes_variance_selftest.txt`). The Lean proofs do not use this program.
 
 **Trusted base.** This part rests on the C compiler, the C enumerator, CPython, and their agreement up to $n = 7$;
 the values for $n = 8$ rest on the C enumerator alone (two runs byte-identical), on their agreement with the
@@ -252,6 +364,9 @@ independently computed tables cited under **Prior work**, and on the Lean proofs
 | the exact values for $3 \le n \le 8$, the Paley graph on 17 vertices (`tools/`, `data/`) | computer-assisted-independent | own-formulation | independent-confirmation of tables computed elsewhere; not a numerical record |
 | the uniform window-death theorem and the last table cell (`Erdos563/Symmetric.lean`, `Erdos563/Eight.lean`, v0.2.0) | lean | own-formulation | the theorem for every odd $D$ and the closed-form bound in $\alpha$: original-unclaimed (no earlier claim found on 2026-12-23); the cell $F(8,\alpha) = 7$ on $[2/5, 7/15)$: first-formalization at this toolchain of a value that is in computed tables, in a hand proof, and inside the near-half theorem of Ivaj (2026-12-22) |
 | the finite check of the propagation recursion (`tools/e563_scaling_observation.py`) and the v0.2.0 checks (`tools/erdos563_window_death.py`) | computer-assisted-shared-tcb | — | finite checks of statements that are Lean theorems |
+| the three regimes of a symmetric window and the dichotomy bound (`Erdos563/Regimes.lean`, v0.3.0) | lean | own-formulation | the dichotomy for every symmetric window and the ceiling `1` of the window method: original-unclaimed (no earlier claim found on 2026-12-25); the mathematics is elementary arithmetic and is not claimed as new |
+| the second-moment identities and the constant-`2` bound (`Erdos563/Variance.lean`, `Erdos563/Subcritical.lean`, v0.3.0) | lean | own-formulation | the identities, `m < F(n, α)` in the subcritical range and `⌊2/(1 − 2α)⌋ < F(n, α)` (for `⌊2/(1 − 2α)⌋ ≥ 10`): original-unclaimed (no earlier claim found on 2026-12-25); a second-moment count with Cauchy–Schwarz is a standard technique and is not claimed as new |
+| the v0.3.0 checks (`tools/erdos563_regimes_variance.py`) | computer-assisted-shared-tcb | — | finite checks of statements that are Lean theorems |
 
 The labels are those of the method of the author's research toolkit. *lean*: every step is checked by the Lean
 kernel. *computer-assisted-independent*: two programs that share no code agree (the C enumerator and the pure-Python
@@ -265,10 +380,11 @@ the trusted base is the paragraph above.
 ## What is not claimed
 
 - **The asymptotic statement.** `erdos_563` remains open. There is no upper bound of order $\log n$ here and no
-  lower bound with a general dependence of $F$ on $\alpha$ beyond the uniform window family (see *A general
-  dependence on $\alpha$ beyond one family* below).
+  lower bound with a general dependence of $F$ on $\alpha$ beyond the two uniform families (see *A general
+  dependence on $\alpha$ beyond two families* below).
 - **A stronger bound than the classical theory.** The five propagation instances are finite lower bounds at
-  concrete $(n, \alpha)$; the uniform window theorem is a family of such bounds (see below). Graph discrepancy theory gives more: every 2-colouring of $K_n$ has a vertex set whose
+  concrete $(n, \alpha)$; the uniform window theorem and the second-moment bound of v0.3.0 are families of such
+  bounds (see below). Graph discrepancy theory gives more: every 2-colouring of $K_n$ has a vertex set whose
   red edge count differs from half of its edges by $\Omega(m^{3/2})$ (P. Erdős, J. Spencer, *Imbalances in
   k-colorations*, Networks 1 (1971) 379–385; P. Erdős, M. Goldberg, J. Pach, J. Spencer, *Cutting a graph into two
   dissimilar halves*, J. Graph Theory 12 (1988) 121–131). With the heredity theorem this gives
@@ -281,26 +397,40 @@ the trusted base is the paragraph above.
   $F(8,\alpha) = 7$ on $[2/5, 7/15)$, which this repository proves since v0.2.0 (and bracketed in v0.1.1), and
   imply the first two propagation bounds through monotonicity in $n$. They are not kernel-checked, and this
   repository does not check them.
-- **A general dependence on $\alpha$ beyond one family.** The uniform window theorem is the family
+- **A general dependence on $\alpha$ beyond two families.** The uniform window theorem is the family
   $D + 2 \le F(n,\alpha)$ for odd $D$, $n \ge 2D$, $\alpha \ge (D-1)/(2D)$, with its closed form
   $2\lfloor(1-\alpha)/(1-2\alpha)\rfloor + 1 \le F(n,\alpha)$ for $n \ge 4\lfloor(1-\alpha)/(1-2\alpha)\rfloor - 2$
-  and $\alpha < 1/2$; this is more than $1/(1-2\alpha)$, a dependence of order $(1-2\alpha)^{-1}$ (a remark, not a
-  Lean theorem here). The classical discrepancy bound $\Omega((1-2\alpha)^{-2})$ is stronger in $\alpha$ and is not
-  formalised here.
+  and $\alpha < 1/2$; this is more than $1/(1-2\alpha)$, a dependence of order $(1-2\alpha)^{-1}$ with the constant
+  `1` (a remark, not a Lean theorem here). Since v0.3.0 the dichotomy theorem `F_ge_of_dichotomy` states the
+  constant-`1` family for every `α` at once (`m < F(n, α)` for `(1 − 2α)·C(m,2) ≤ ⌊m/2⌋`, `n ≥ m + 2⌊m/2⌋`), and
+  `F_gt_of_floor_two_delta` states `⌊2/(1 − 2α)⌋ < F(n, α)` for `⌊2/(1 − 2α)⌋ ≥ 10`,
+  `n ≥ 100(10⌊2/(1 − 2α)⌋ + 1)`: the constant `2`, at a much larger threshold in `n` that is not meant to be sharp.
+  No theorem states `m < F(n, α)` for every `m ≤ 2/(1 − 2α)` at once: `F_gt_of_delta` covers `m ≥ 10` with
+  `⌊m/2⌋ + 2 ≤ (1 − 2α)·C(m,2) ≤ m − 1`, and the corollary gives the largest such `m`, from which the smaller ones
+  follow because `F(n, α)` is one number. The classical discrepancy bound $\Omega((1-2\alpha)^{-2})$ is stronger
+  in $\alpha$ than both families and is not formalised here.
 - **$F(17,\alpha) = 4$ for $\alpha < 1/6$** (Paley graph): search only.
 - **Attainability.** The propagated windows that survive are not known to be attainable: the propagation is an
-  obstruction, not a construction.
+  obstruction, not a construction. The second-moment bound is an obstruction too; it does not construct a
+  colouring.
+- **Review after the corrections.** The two blind reviews of the v0.3.0 additions (2026-12-25) were made on the tree
+  before the docstring, wording and packaging corrections that they asked for; the corrected tree passed the same
+  mechanical checks (kernel, kernel replay, axiom audit, comparator, two independent kernels), and the corrected
+  wording was not reviewed again.
 - **Human review.** None of the proofs has been reviewed by a human mathematician.
 
 ## Prior work
 
-Checked on **2026-12-23** (the day before the v0.2.0 release) and on **2026-12-22** (the day of the v0.1 release) across [`erdosproblems.com/563`](https://www.erdosproblems.com/563),
+Checked on **2026-12-25** (the day the v0.3.0 package was prepared), on **2026-12-23** (the day before the v0.2.0
+release) and on **2026-12-22** (the day of the v0.1 release) across [`erdosproblems.com/563`](https://www.erdosproblems.com/563),
 the [`teorth/erdosproblems`](https://github.com/teorth/erdosproblems) database, `erdosproblemaday.com`,
 `google-deepmind/formal-conjectures` (file, commits, pull requests and issues), GitHub repository and code search,
-the Palomar Registry (full-text search and feed), arXiv, Zenodo and the OEIS. The full table of the search and what
-was read is in [`docs/prior_work_2026-12-22.md`](docs/prior_work_2026-12-22.md) and
-[`docs/prior_work_2026-12-23.md`](docs/prior_work_2026-12-23.md). These were not complete literature searches; the
-optional web-search hook could not be read on either day.
+the Palomar Registry (full-text search and feed), arXiv, Zenodo and the OEIS. The full table of each search and what
+was read is in [`docs/prior_work_2026-12-22.md`](docs/prior_work_2026-12-22.md),
+[`docs/prior_work_2026-12-23.md`](docs/prior_work_2026-12-23.md) and
+[`docs/prior_work_2026-12-25.md`](docs/prior_work_2026-12-25.md). These were not complete literature searches; the
+optional web-search hook could not be read on the two earlier days and answered on 2026-12-25 (with generic and
+number-matching hits only).
 
 - **P. Erdős** (problem; [erdosproblems.com/563](https://www.erdosproblems.com/563), last edited 18 January 2026,
   0 proof claims; cited by the upstream file as [Er90b], *Problems and results on graphs and hypergraphs:
@@ -358,12 +488,24 @@ optional web-search hook could not be read on either day.
   $(D-1)/(2D) = 1/2 - 1/n$ lies below the interval of this entry, as does every fixed $\alpha < 1/2$ once $n$ is
   large enough: there the window theorem applies and this entry says nothing. Neither statement implies the other.
   Read from the submission page and the README on 2026-12-23; the programs were not run; not checked here.
-- **Palomar Registry:** `PALOMAR-2026-12-22-000178` (this repository, v0.1.1); no other entry on the problem
-  (full-text search, 2026-12-23).
+- **David Balsa, 24 December 2026** ([submission](https://erdosproblemaday.com/submission/bk5szu),
+  [repository](https://github.com/davidbp87-droid/erdos-563-n14-row); verdict VERIFIED of the site's review of 24
+  December 2026, a partial result). The row $q(14, m)$ for $3 \le m \le 14$ ($0, 1, 2, 4, 7, 11, 15, 20$–$21,
+  $25$–$27, $31$–$32, 38, 45$), which fixes $F(14,\alpha)$ for $\alpha < 4/9$; by the site's review most of the
+  row was already available and what is added is $F(14,\alpha) = 10$ on $[5/12, 4/9)$. A single finite row at
+  $n = 14$: no statement for all $n$ and no uniform dependence on $\alpha$. Read from the submission page on
+  2026-12-24 and 2026-12-25; the programs were not run; not checked here.
+- **`lefttosolve2/open-math-agents`**, `proofs/Erdos563.erdos_563.R1.H1.lean` (read on 2026-12-24 and 2026-12-25
+  at two commits; byte-identical): a Lean proof of a reduction hypothesis for `erdos_563` whose premise (a constant
+  and two-sided bounds for the extremal colourings) is not proved there. A reformulation; no theorem about $F$.
+- **Palomar Registry:** `PALOMAR-2026-12-22-000178` (this repository, v0.1.1 and its v0.2.0 revision); no other
+  entry on the problem (full-text search, 2026-12-25).
 - **Scope gap remaining open:** nothing in this repository or in the prior work listed proves `erdos_563`. The
   only Lean bounds on $F$ with a dependence on $\alpha$ are the near-half theorem of Ivaj (within $O(1/n^2)$ of
-  $1/2$) and the uniform window family of v0.2.0; no earlier claim of the window-death statement for every odd
-  $D$ was found on 2026-12-23 (v0.1.1 had recorded it as a finite observation).
+  $1/2$) and the two uniform families of this repository (v0.2.0, v0.3.0); no earlier claim of the window-death
+  statement for every odd $D$ was found on 2026-12-23 (v0.1.1 had recorded it as a finite observation), and no
+  earlier claim of the three-regime dichotomy, of a lower bound throughout the subcritical range, or of a uniform
+  bound $\lfloor 2/(1-2\alpha)\rfloor < F(n,\alpha)$ (for $\lfloor 2/(1-2\alpha)\rfloor \ge 10$) was found on 2026-12-25.
 
 ## AI involvement
 
@@ -377,11 +519,17 @@ optional web-search hook could not be read on either day.
 | Proof-blind statement check of the v0.2.0 additions (2026-12-24) | an independent AI review session (Gemini), verdict: all 44 statements and 6 definitions match and are non-vacuous, no Lean statement or proof needs a change; local fixes needed (docstring and prose wording) |
 | Blind adversarial review of the v0.2.0 additions (2026-12-24) | an independent AI review session (Gemini), verdict: mathematics, Lean proofs, gate records, metadata schema and kernel replays sound; local corrections needed (wording and packaging) |
 | Wording and packaging corrections after these two reviews (2026-12-24) | GLM 5.4 (an AI agent); no statement, no definition and no proof of a named theorem changed; the corrected tree passes the same mechanical gate, comparator and two kernels; the corrected wording was not reviewed again |
+| v0.3.0: `Erdos563/Regimes.lean`, `Erdos563/Variance.lean`, `Erdos563/Subcritical.lean`, their check program, the sixteen new compared theorems, the witness examples, this README and the metadata (2026-12-24/25) | GLM 5.4 (an AI agent); every claim was tested with the exact check program before it was written in Lean; mechanical gate, comparator and two independent kernels; reviewed blind the same day (the next two rows) |
+| Proof-blind statement check of the v0.3.0 additions (2026-12-25) | an independent AI review session (Gemini), verdict: all 60 statements and 9 definitions match and are non-vacuous, with the boundary cases checked by exact arithmetic; the mathematics, the Gate-0 record, the metadata schema, the prior-work record and the kernel receipts sound; local fixes needed (docstrings, wording, packaging) |
+| Blind adversarial review of the v0.3.0 additions (2026-12-25) | an independent AI review session (Gemini), verdict: no mathematical or kernel objection; the Gate-0 re-execution reproduced and an independent spot-check passed; local corrections needed (a spliced paragraph of `README.md`, a prose arithmetic typo in the Gate-0 manuscript, untracked log files of the research record, an optional pin of the preflight workflow) |
+| Docstring, wording and packaging corrections after these two reviews (2026-12-25) | GLM 5.4 (an AI agent); the Lean edits are docstrings only (the files with their comments removed are identical to the reviewed commit), no statement, no definition and no proof body changed; the corrected tree passes the same mechanical gate, comparator and two kernels; the corrected wording was not reviewed again |
 | Human review | none by a mathematician; the author reviewed the result, the prior-work record and the packaging and authorized publication |
 
 The two reviews of 2026-12-22 were made on the frozen second version of the proofs (Lean `v4.34.1`) and are
 reproduced in [`docs/reviews/`](docs/reviews/statement_check_2026-12-22.md); the two reviews of the v0.2.0
-additions (2026-12-24) are described in [`docs/v020_changes.md`](docs/v020_changes.md) and not reproduced; the statement record of the author is
+additions (2026-12-24) are described in [`docs/v020_changes.md`](docs/v020_changes.md) and not reproduced; the
+two reviews of the v0.3.0 additions (2026-12-25) are described in [`docs/v030_changes.md`](docs/v030_changes.md)
+and not reproduced; the statement record of the author is
 [`docs/statement_comparison.md`](docs/statement_comparison.md). The first version of the proofs had been reviewed
 before: that review found no mathematical error and asked for three corrections (the coverage of the table bundle,
 the novelty wording, missing `n \ge 2` and `m \ge 2, 3` guards in prose restatements), all made before the second
@@ -400,20 +548,21 @@ Mathlib `v4.37.0` = `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`), Python 3.8+ and
 
 `verify.sh` performs, and prints `RESULT: PASS` only if all pass:
 
-1. **Statement identity** (`scripts/check_statements.py`): the six definitions reached by the compared statements
+1. **Statement identity** (`scripts/check_statements.py`): the nine definitions reached by the compared statements
    are identical in `Challenge.lean` and the project files, in the same `variable` and `open` context; the
-   `44` statements are identical in `Challenge.lean`, `Solution.lean` and the backing `*_thm` theorems;
+   `60` statements are identical in `Challenge.lean`, `Solution.lean` and the backing `*_thm` theorems;
    the two upstream definitions are the same text in `Erdos563/Upstream.lean`, `Erdos563/Definitions.lean` and the
-   pinned upstream file, whose digest is the one in `NOTICE`. Twelve negative controls must be rejected.
-2. **`Challenge.lean`** elaborates with exactly `44` `sorry` warnings (the deliberate statement holes) and
+   pinned upstream file, whose digest is the one in `NOTICE`. Fourteen negative controls must be rejected.
+2. **`Challenge.lean`** elaborates with exactly `60` `sorry` warnings (the deliberate statement holes) and
    nothing else.
-3. **Build:** the nine proof modules, the bridge, the root module and `Solution` build with zero warnings.
+3. **Build:** the twelve proof modules, the bridge, the root module and `Solution` build with zero warnings.
 4. **Lean 4 gate** (`scripts/lean_gate.py`, `scripts/lean/GateAudit.lean`): source scan, build, pinned packages,
-   `leanchecker` kernel replay of every module, and the out-of-band axiom audit of the `173` theorems of the
-   proof files, the 2 bridge identities and the `44` public theorems.
-5. **Search programs:** the three self-tests (every planted violation caught), the exact small values for $3 \le n \le 8$
-   recomputed exhaustively and compared with `data/e563_range_n8.txt`, the independence of the output of the number
-   of chunks, the finite check of the propagation recursion, and the v0.2.0 checks against `data/e563_window_death.txt`.
+   `leanchecker` kernel replay of every module, and the out-of-band axiom audit of the `245` theorems of the
+   proof files, the 2 bridge identities and the `60` public theorems.
+5. **Search programs:** the four self-tests (every planted violation caught: 8, 1, 13 and 8), the exact small
+   values for $3 \le n \le 8$ recomputed exhaustively and compared with `data/e563_range_n8.txt`, the independence
+   of the output of the number of chunks, the finite check of the propagation recursion, the v0.2.0 checks against
+   `data/e563_window_death.txt`, and the v0.3.0 checks against `data/e563_regimes_variance.txt`.
 6. **Checksums:** every file of the repository is listed in `SHA256SUMS` with a matching digest.
 
 GitHub Actions CI ([`verify`](.github/workflows/verify.yml)) runs `bash verify.sh` on every push, tag and pull
@@ -421,7 +570,10 @@ request. A push to `main` also runs Palomar's mechanical preflight
 ([`palomar-preflight`](.github/workflows/palomar-preflight.yml)), which is advisory and is not a registry
 submission. `verify.sh` and the gate scripts are part of this repository; a reader who does not want to trust its
 author runs the checks with their own copy of the gate. To check only the Lean part: `lake build Erdos563 Solution`,
-then `lake comparator --config comparator.json` (Linux; prints `Your solution is okay!`).
+then `lake comparator --config comparator.json` (Linux; prints `Your solution is okay!`); then
+`bash scripts/second_kernel.sh` replays the exports of `Challenge` and `Solution` with the two independent kernels
+`con-ron` and `nanoda`, which ship with the toolchain (it prints `SECOND KERNEL DRY RUN: PASS`, and rejects the
+`Challenge` export, which rests on `sorry`).
 
 ## Repository layout
 
@@ -438,25 +590,48 @@ then `lake comparator --config comparator.json` (Linux; prints `Your solution is
   uniform lower bound on `F`, its closed form in `\alpha`, the comparison with Ramsey.
 - `Erdos563/Eight.lean` — (v0.2.0) the last table cell: neighbours and edge counts, no graph on 8 vertices with
   7 or 8 edges in every 6-set, `F(8, \alpha) = 7` on `[2/5, 7/15)`, the complete table.
+- `Erdos563/Regimes.lean` — (v0.3.0) the three regimes of a symmetric window: the exact step lemmas of the
+  recursion in terms of the width, the dying regime with its exact death size, the closed forms of the subcritical
+  and the supercritical regime, and the dichotomy bound on `F` with its form in `α`.
+- `Erdos563/Variance.lean` — (v0.3.0) the first and the second moment of the edge counts of the `j`-subsets,
+  Cauchy–Schwarz on the degrees, the exact identity for the variance `Q`, and its lower and upper bounds.
+- `Erdos563/Subcritical.lean` — (v0.3.0) the width bound of the subcritical range, the final polynomial
+  inequality, the second-order contradiction, and `m < F(n, α)` in the subcritical range, in terms of
+  `δ = 1 − 2α`, and the constant-`2` corollary.
 - `Erdos563/Upstream.lean` — the two upstream definitions word for word and the two `rfl` identities.
-- `Erdos563.lean` — the root module. `Challenge.lean` — the `44` compared statements with `sorry`, over
-  Mathlib only, with the six definitions they reach copied word for word. `Solution.lean` — the `44`
+- `Erdos563.lean` — the root module. `Challenge.lean` — the `60` compared statements with `sorry`, over
+  Mathlib only, with the nine definitions they reach copied word for word. `Solution.lean` — the `60`
   public theorems, declared from their backing `*_thm` theorems.
-- `comparator.json` — names the `44` compared theorems and the permitted axioms.
+- `comparator.json` — names the `60` compared theorems and the permitted axioms.
   `formalization.yaml` — registry metadata (`formalization.yaml` format v0.4).
 - `verify.sh`, `scripts/check_statements.py`, `scripts/lean_gate.py`, `scripts/leanlex.py`, `scripts/lean/GateAudit.lean`
-  — the one-command check and the gate.
+  — the one-command check and the gate; `scripts/second_kernel.sh` (v0.3.0) — the `con-ron` / `nanoda` dry run.
 - `tools/e563_profiles.c`, `tools/erdos563_finite_values.py`, `tools/e563_scaling_observation.py`,
-  `tools/erdos563_window_death.py` — the enumerator and the three check programs; `data/` — their stored outputs.
+  `tools/erdos563_window_death.py`, `tools/erdos563_regimes_variance.py` — the enumerator and the four check
+  programs; `data/` — their stored outputs.
 - `upstream/` — the pinned upstream file, verbatim, with its commit and digest.
-- `docs/prior_work_2026-12-22.md`, `docs/prior_work_2026-12-23.md`, `docs/statement_comparison.md`,
-  `docs/v020_changes.md`, `docs/reviews/` — the dated prior-work searches, the statement record, the v0.2.0
-  change record and the two independent reviews.
+- `docs/prior_work_2026-12-22.md`, `docs/prior_work_2026-12-23.md`, `docs/prior_work_2026-12-25.md`,
+  `docs/statement_comparison.md`, `docs/v020_changes.md`, `docs/v030_changes.md`, `docs/reviews/` — the dated
+  prior-work searches, the statement record, the v0.2.0 and v0.3.0 change records and the two independent reviews.
 - `.github/workflows/verify.yml`, `.github/workflows/palomar-preflight.yml` — CI and the advisory preflight.
 - `CITATION.cff`, `LICENSE`, `NOTICE`, `SHA256SUMS` — citation, Apache-2.0 licence, attribution, checksums.
 
 ## Verification and review record
 
+- **Version 0.3.0** (2026-12-25): three new proof files, `Erdos563/Regimes.lean`, `Erdos563/Variance.lean` and
+  `Erdos563/Subcritical.lean`, sixteen new compared theorems (60 in all), one new check program, seven witness
+  examples and the metadata; no statement and no definition of v0.2.0 changed. The exact three-regime dichotomy of a
+  symmetric window (`dying_window_odd`, `dying_window_even`, `subcritical_window_odd`, `subcritical_window_even`,
+  `supercritical_window`, `F_gt_of_dichotomy`, `F_ge_of_dichotomy`) and the second-moment bound
+  (`sum_edgeCount_sq_subsets`, `cauchy_degrees`, `Q_identity`, `Q_upper`, `Q_lower`, `C6_inequality`,
+  `F_gt_of_subcritical`, `F_gt_of_delta`, `F_gt_of_floor_two_delta`). Checked by the mechanical gate (`RESULT: PASS`
+  on the `245` theorems of the proof files, the 2 bridge identities and the `60` public theorems; kernel replay by
+  `leanchecker`), the comparator and the two independent kernels `con-ron` and `nanoda`; the record is in
+  [`docs/v030_changes.md`](docs/v030_changes.md). Every claim was tested with an exact check program before it was
+  written in Lean. Reviewed blind on 2026-12-25 (a proof-blind statement check and an adversarial review): the
+  corrections asked for, of docstrings, wording and packaging only, are made in this version and listed in
+  [`docs/v030_changes.md`](docs/v030_changes.md); no Lean statement, definition or proof body changed, and the
+  reviews were made before them. The prior-work search was repeated on 2026-12-25.
 - **Version 0.2.0** (2026-12-24): two new proof files, `Erdos563/Symmetric.lean` and `Erdos563/Eight.lean`, twelve new
   compared theorems (44 in all), one new check program, and the metadata; no statement and no definition of v0.1.1
   changed. The uniform window-death theorem for every odd `D` (`erdos_563_uniform_window_bound` and its parts) and
