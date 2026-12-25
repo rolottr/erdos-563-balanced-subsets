@@ -23,8 +23,9 @@ text is compared with the vendored copy by scripts/check_statements.py) and prov
 copies of Erdos563/Definitions.lean are those definitions. The repository imports Mathlib only and does
 not import FormalConjecturesUtil. No other text of the upstream file is used. The open statement
 `erdos_563` is not proved here: the repository proves structural facts, explicit finite lower bounds,
-exact small values of the function `F`, the three regimes of its window propagation and a second-moment
-lower bound, and claims nothing about `erdos_563`.
+exact small values of the function `F`, the three regimes of its window propagation, a second-moment
+lower bound and a lower bound of order `log n` with a constant depending on `α`, and claims nothing
+about `erdos_563`.
 
 Problem attribution: the upstream file cites, for the problem, P. Erdős, Problems and results on graphs
 and hypergraphs: similarities and differences, Mathematics of Ramsey Theory (1990), 12-28 [Er90b], and

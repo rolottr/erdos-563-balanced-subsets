@@ -1,0 +1,33 @@
+S1_shift: {"graphs": 1210, "identity_cases": 98408, "window_cases": 16488}
+S2_es: {"graphs": 100511}
+S3_ell: {"b_max": 10000}
+S3_leaf: {"cases": 252, "decided": 19, "closest": [3, 1, 2, 3, 6, 5]}
+S4_recursion: {"tested": 1, "instances": [[5, 5, 5, 5, 4, 4]]}
+S5_admissible: {"pairs": 64047, "depths_checked": 162679, "ceilings": 65018, "unbounded_leaf_at_ceiling": 63923}
+S6_closed_form: {"cases": 65450, "strictly_below_ramsey": 49740}
+S7_sharp: {"cases": 6787, "strictly_smaller": 6787, "exact_instances": 1, "smallest_log_ratio": [0.712155, "7/15", 6, 1]}
+T {"alpha": "1/10", "implied_c_T1": 0.5263, "implied_c_T2": 0.5576, "k": 38, "log2_Ramsey_over_m": 1.95, "log2_T1_over_m": 1.9, "log2_T2_over_m": 1.7933, "m": 40, "t*": 2, "t**": 2}
+T {"alpha": "1/10", "implied_c_T1": 0.5195, "implied_c_T2": 0.5391, "k": 76, "log2_Ramsey_over_m": 1.975, "log2_T1_over_m": 1.925, "log2_T2_over_m": 1.8549, "m": 80, "t*": 4, "t**": 4}
+T {"alpha": "1/10", "implied_c_T1": 0.5172, "implied_c_T2": 0.5327, "k": 114, "log2_Ramsey_over_m": 1.9833, "log2_T1_over_m": 1.9333, "log2_T2_over_m": 1.8772, "m": 120, "t*": 6, "t**": 6}
+T {"alpha": "1/4", "implied_c_T1": 0.5556, "implied_c_T2": 0.6195, "k": 18, "log2_Ramsey_over_m": 1.9, "log2_T1_over_m": 1.8, "log2_T2_over_m": 1.6142, "m": 20, "t*": 2, "t**": 2}
+T {"alpha": "1/4", "implied_c_T1": 0.5479, "implied_c_T2": 0.5924, "k": 35, "log2_Ramsey_over_m": 1.95, "log2_T1_over_m": 1.825, "log2_T2_over_m": 1.6881, "m": 40, "t*": 5, "t**": 5}
+T {"alpha": "1/4", "implied_c_T1": 0.5405, "implied_c_T2": 0.5724, "k": 70, "log2_Ramsey_over_m": 1.975, "log2_T1_over_m": 1.85, "log2_T2_over_m": 1.7469, "m": 80, "t*": 10, "t**": 10}
+T {"alpha": "1/4", "implied_c_T1": 0.5405, "implied_c_T2": 0.5685, "k": 104, "log2_Ramsey_over_m": 1.9833, "log2_T1_over_m": 1.85, "log2_T2_over_m": 1.759, "m": 120, "t*": 16, "t**": 16}
+T {"alpha": "2/5", "implied_c_T1": 0.5882, "implied_c_T2": 0.6796, "k": 16, "log2_Ramsey_over_m": 1.9, "log2_T1_over_m": 1.7, "log2_T2_over_m": 1.4714, "m": 20, "t*": 4, "t**": 4}
+T {"alpha": "2/5", "implied_c_T1": 0.5714, "implied_c_T2": 0.6403, "k": 32, "log2_Ramsey_over_m": 1.95, "log2_T1_over_m": 1.75, "log2_T2_over_m": 1.5617, "m": 40, "t*": 8, "t**": 8}
+T {"alpha": "2/5", "implied_c_T1": 0.5674, "implied_c_T2": 0.6212, "k": 63, "log2_Ramsey_over_m": 1.975, "log2_T1_over_m": 1.7625, "log2_T2_over_m": 1.6098, "m": 80, "t*": 17, "t**": 17}
+T {"alpha": "2/5", "implied_c_T1": 0.566, "implied_c_T2": 0.6144, "k": 94, "log2_Ramsey_over_m": 1.9833, "log2_T1_over_m": 1.7667, "log2_T2_over_m": 1.6277, "m": 120, "t*": 26, "t**": 26}
+T {"alpha": "7/15", "implied_c_T1": 0.6061, "implied_c_T2": 0.7157, "k": 15, "log2_Ramsey_over_m": 1.9, "log2_T1_over_m": 1.65, "log2_T2_over_m": 1.3972, "m": 20, "t*": 5, "t**": 5}
+T {"alpha": "7/15", "implied_c_T1": 0.5882, "implied_c_T2": 0.6692, "k": 30, "log2_Ramsey_over_m": 1.95, "log2_T1_over_m": 1.7, "log2_T2_over_m": 1.4942, "m": 40, "t*": 10, "t**": 10}
+T {"alpha": "7/15", "implied_c_T1": 0.5839, "implied_c_T2": 0.6483, "k": 59, "log2_Ramsey_over_m": 1.975, "log2_T1_over_m": 1.7125, "log2_T2_over_m": 1.5425, "m": 80, "t*": 21, "t**": 21}
+T {"alpha": "7/15", "implied_c_T1": 0.5825, "implied_c_T2": 0.6415, "k": 88, "log2_Ramsey_over_m": 1.9833, "log2_T1_over_m": 1.7167, "log2_T2_over_m": 1.5589, "m": 120, "t*": 32, "t**": 32}
+T {"alpha": "49/100", "implied_c_T1": 0.6061, "implied_c_T2": 0.7241, "k": 15, "log2_Ramsey_over_m": 1.9, "log2_T1_over_m": 1.65, "log2_T2_over_m": 1.381, "m": 20, "t*": 5, "t**": 5}
+T {"alpha": "49/100", "implied_c_T1": 0.597, "implied_c_T2": 0.6833, "k": 29, "log2_Ramsey_over_m": 1.95, "log2_T1_over_m": 1.675, "log2_T2_over_m": 1.4634, "m": 40, "t*": 11, "t**": 11}
+T {"alpha": "49/100", "implied_c_T1": 0.5882, "implied_c_T2": 0.6591, "k": 58, "log2_Ramsey_over_m": 1.975, "log2_T1_over_m": 1.7, "log2_T2_over_m": 1.5171, "m": 80, "t*": 22, "t**": 22}
+T {"alpha": "49/100", "implied_c_T1": 0.5882, "implied_c_T2": 0.6521, "k": 86, "log2_Ramsey_over_m": 1.9833, "log2_T1_over_m": 1.7, "log2_T2_over_m": 1.5336, "m": 120, "t*": 34, "t**": 34}
+T {"alpha": "499/1000", "implied_c_T1": 0.6061, "implied_c_T2": 0.7241, "k": 15, "log2_Ramsey_over_m": 1.9, "log2_T1_over_m": 1.65, "log2_T2_over_m": 1.381, "m": 20, "t*": 5, "t**": 5}
+T {"alpha": "499/1000", "implied_c_T1": 0.597, "implied_c_T2": 0.6834, "k": 29, "log2_Ramsey_over_m": 1.95, "log2_T1_over_m": 1.675, "log2_T2_over_m": 1.4633, "m": 40, "t*": 11, "t**": 11}
+T {"alpha": "499/1000", "implied_c_T1": 0.5926, "implied_c_T2": 0.6636, "k": 57, "log2_Ramsey_over_m": 1.975, "log2_T1_over_m": 1.6875, "log2_T2_over_m": 1.5069, "m": 80, "t*": 23, "t**": 23}
+T {"alpha": "499/1000", "implied_c_T1": 0.5882, "implied_c_T2": 0.6554, "k": 86, "log2_Ramsey_over_m": 1.9833, "log2_T1_over_m": 1.7, "log2_T2_over_m": 1.5258, "m": 120, "t*": 34, "t**": 34}
+outcome: exhausted stated domain for S1-S7 (the proofs are the Lean kernels': Erdos563Struct.window_shift_thm, card_lt_choose_of_window_thm, card_lt_sum_of_window_thm, card_lt_two_pow_of_window_thm, leafSize_choose_two_gt_thm, leafSize_pred_choose_two_le_thm, F_gt_of_shift_thm, F_gt_of_sqrt_thm, F_ge_log_sqrt_thm, F_gt_log_of_alpha_thm)
+VIOLATION: 0

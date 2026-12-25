@@ -61,7 +61,18 @@
     "Erdos563Struct.C6_inequality",
     "Erdos563Struct.F_gt_of_subcritical",
     "Erdos563Struct.F_gt_of_delta",
-    "Erdos563Struct.F_gt_of_floor_two_delta"
+    "Erdos563Struct.F_gt_of_floor_two_delta",
+    "Erdos563Struct.window_shift",
+    "Erdos563Struct.card_lt_choose_of_window",
+    "Erdos563Struct.leafSize_choose_two_gt",
+    "Erdos563Struct.leafSize_pred_choose_two_le",
+    "Erdos563Struct.card_lt_sum_of_window",
+    "Erdos563Struct.card_lt_two_pow_of_window",
+    "Erdos563Struct.F_gt_of_shift",
+    "Erdos563Struct.F_gt_of_sqrt",
+    "Erdos563Struct.F_ge_log_sqrt",
+    "Erdos563Struct.F_gt_log_of_alpha",
+    "Erdos563Struct.erdos_563_shift_bound"
   ],
   "permitted_axioms": [
     "propext",

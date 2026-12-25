@@ -2,21 +2,23 @@ module
 
 public import Erdos563.Witnesses
 public import Erdos563.Subcritical
+public import Erdos563.Shift
 
 /-!
 # Solution: Erdős Problem #563 (`F(n, α)`, balanced 2-colourings of `K_n`)
 
-Proves the sixty theorems stated in `Challenge.lean`. Each proof applies a backing theorem of the
+Proves the seventy-one theorems stated in `Challenge.lean`. Each proof applies a backing theorem of the
 project to its arguments: theorems with their `_thm` names in `Erdos563/DoubleCount.lean`,
 `Erdos563/Structural.lean`, `Erdos563/Propagation.lean`, `Erdos563/Ramsey.lean`, `Erdos563/Table.lean`,
-`Erdos563/Symmetric.lean`, `Erdos563/Eight.lean`, `Erdos563/Regimes.lean`, `Erdos563/Variance.lean` and
-`Erdos563/Subcritical.lean`,
+`Erdos563/Symmetric.lean`, `Erdos563/Eight.lean`, `Erdos563/Regimes.lean`, `Erdos563/Variance.lean`,
+`Erdos563/Subcritical.lean` and `Erdos563/Shift.lean`,
 over the definitions `HasBalancedSubsets`, `F`, `edgeCount`, `BalancedCard` (`Erdos563/Definitions.lean`),
-`winLo`, `winHi` (`Erdos563/Propagation.lean`) and `subsets`, `adjacentPairs`, `Q`
-(`Erdos563/Variance.lean`). The statements are the same as in `Challenge.lean`, and
+`winLo`, `winHi` (`Erdos563/Propagation.lean`), `subsets`, `adjacentPairs`, `Q`
+(`Erdos563/Variance.lean`) and `leafSize`, `minShift`, `leafBound`, `sumBound` (`Erdos563/Shift.lean`).
+The statements are the same as in `Challenge.lean`, and
 the definitions they mention are those of the files whose text `Challenge.lean` copies.
 
-There is no `sorry`, `admit` or `native_decide` in this file or in anything it imports, and the sixty
+There is no `sorry`, `admit` or `native_decide` in this file or in anything it imports, and the seventy-one
 theorems depend at most on `propext`, `Classical.choice` and `Quot.sound` (`scripts/lean_gate.py` checks
 this out of band). `Erdos563/Upstream.lean` proves by `rfl` that `Erdos563Struct.F` and
 `Erdos563Struct.HasBalancedSubsets` are the upstream definitions. Nothing here decides `erdos_563`.
@@ -510,6 +512,105 @@ theorem F_gt_of_floor_two_delta (α : ℝ) (hα : 0 ≤ α) (hαhalf : α < 1 / 
   F_gt_of_floor_two_delta_thm α hα hαhalf m hm hmfloor hn
 
 end Subcritical
+
+section ShiftSplit
+
+variable {n : ℕ}
+
+variable (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+
+open scoped Classical
+
+/-- Proved from `window_shift_thm` (`Erdos563/Shift.lean`); the statement is that of `Challenge.lean`. -/
+theorem window_shift {S : Finset (Fin n)} {k a b : ℕ} (hk : 2 ≤ k) {v : Fin n} (hv : v ∈ S)
+    (hwin : ∀ Y ⊆ S, Y.card = k → a ≤ edgeCount G Y ∧ edgeCount G Y ≤ b) :
+    (∀ Y ⊆ (S.erase v).filter (fun u => G.Adj v u), Y.card = k - 1 →
+        a - (k - 1) ≤ edgeCount G Y ∧ edgeCount G Y ≤ b - (k - 1)) ∧
+    ∀ Y ⊆ (S.erase v).filter (fun u => ¬ G.Adj v u), Y.card = k - 1 →
+      a ≤ edgeCount G Y ∧ edgeCount G Y ≤ b :=
+  window_shift_thm G hk hv hwin
+
+end ShiftSplit
+
+section Shift
+
+variable {n : ℕ}
+
+open scoped Classical
+
+/-- Proved from `card_lt_choose_of_window_thm` (`Erdos563/Shift.lean`); the statement is that of `Challenge.lean`. -/
+theorem card_lt_choose_of_window (G : SimpleGraph (Fin n)) {S : Finset (Fin n)} {k a b l : ℕ}
+    (hk : 1 ≤ k) (ha : 1 ≤ a) (hb : b + 1 ≤ k.choose 2) (hlk : l ≤ k) (hbl : b < l.choose 2)
+    (hwin : ∀ Y ⊆ S, Y.card = k → a ≤ edgeCount G Y ∧ edgeCount G Y ≤ b) :
+    S.card < (k + l - 2).choose (k - 1) :=
+  card_lt_choose_of_window_thm G hk ha hb hlk hbl hwin
+
+/-- Proved from `leafSize_choose_two_gt_thm` (`Erdos563/Shift.lean`); the statement is that of `Challenge.lean`. -/
+theorem leafSize_choose_two_gt (b : ℕ) : b < (leafSize b).choose 2 :=
+  leafSize_choose_two_gt_thm b
+
+/-- Proved from `leafSize_pred_choose_two_le_thm` (`Erdos563/Shift.lean`); the statement is that of `Challenge.lean`. -/
+theorem leafSize_pred_choose_two_le (b : ℕ) : ((leafSize b) - 1).choose 2 ≤ b :=
+  leafSize_pred_choose_two_le_thm b
+
+/-- Proved from `card_lt_sum_of_window_thm` (`Erdos563/Shift.lean`); the statement is that of `Challenge.lean`. -/
+theorem card_lt_sum_of_window :
+    ∀ (t k : ℕ) (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) (a b : ℕ), 1 ≤ a → t + 2 ≤ k →
+      k.choose 2 - (k - t).choose 2 + 1 ≤ a → b + 1 ≤ (k - t).choose 2 →
+      (∀ Y ⊆ S, Y.card = k → a ≤ edgeCount G Y ∧ edgeCount G Y ≤ b) →
+      S.card < sumBound (k - t) t b :=
+  fun t k G S a b ha htk hMa hMb hwin => card_lt_sum_of_window_thm t k G S a b ha htk hMa hMb hwin
+
+/-- Proved from `card_lt_two_pow_of_window_thm` (`Erdos563/Shift.lean`); the statement is that of `Challenge.lean`. -/
+theorem card_lt_two_pow_of_window (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) (k t a b : ℕ)
+    (ha : 1 ≤ a) (htk : t + 2 ≤ k) (hMa : k.choose 2 - (k - t).choose 2 + 1 ≤ a)
+    (hMb : b + 1 ≤ (k - t).choose 2)
+    (hwin : ∀ Y ⊆ S, Y.card = k → a ≤ edgeCount G Y ∧ edgeCount G Y ≤ b) :
+    S.card < 2 ^ (2 * k - t - 2) :=
+  card_lt_two_pow_of_window_thm G S k t a b ha htk hMa hMb hwin
+
+/-- Proved from `F_gt_of_shift_thm` (`Erdos563/Shift.lean`); the statement is that of `Challenge.lean`. -/
+theorem F_gt_of_shift (m t : ℕ) (α : ℝ) (hα : 0 ≤ α) (htk : t + 2 ≤ m)
+    (hC : (1 - α) * (m.choose 2 : ℝ) + 1 ≤ ((m - t).choose 2 : ℝ))
+    (hn : 2 ^ (2 * m - t - 2) ≤ n) : m < F n α :=
+  F_gt_of_shift_thm m t α hα htk hC hn
+
+/-- Proved from `F_gt_of_sqrt_thm` (`Erdos563/Shift.lean`); the statement is that of `Challenge.lean`. -/
+theorem F_gt_of_sqrt (m : ℕ) (α : ℝ) (hα : 0 ≤ α) (hαhalf : α < 1 / 2) (hm : 2 ≤ m)
+    (hq : Nat.ceil (Real.sqrt (1 - α) * (m : ℝ)) + 1 ≤ m)
+    (hn : 2 ^ (m + Nat.ceil (Real.sqrt (1 - α) * (m : ℝ)) - 1) ≤ n) : m < F n α :=
+  F_gt_of_sqrt_thm m α hα hαhalf hm hq hn
+
+/-- Proved from `F_ge_log_sqrt_thm` (`Erdos563/Shift.lean`); the statement is that of `Challenge.lean`. -/
+theorem F_ge_log_sqrt (n : ℕ) (α : ℝ) (hα : 0 < α) (hαhalf : α < 1 / 2)
+    (hn : (2 : ℝ) ^ (((Nat.ceil (4 / α) + 1 : ℕ) : ℝ) * (1 + Real.sqrt (1 - α))) ≤ n) :
+    Nat.floor (Real.log n / Real.log 2 / (1 + Real.sqrt (1 - α))) ≤ F n α :=
+  F_ge_log_sqrt_thm n α hα hαhalf hn
+
+/-- Proved from `F_gt_log_of_alpha_thm` (`Erdos563/Shift.lean`); the statement is that of `Challenge.lean`. -/
+theorem F_gt_log_of_alpha (n : ℕ) (α : ℝ) (hα : 0 < α) (hαhalf : α < 1 / 2)
+    (hn : (2 : ℝ) ^ (4 * (1 + Real.sqrt (1 - α)) / (1 - Real.sqrt (1 - α))) ≤ n) :
+    Real.log n / Real.log 4 + 1 < (F n α : ℝ) :=
+  F_gt_log_of_alpha_thm n α hα hαhalf hn
+
+/-- Proved from `erdos_563_shift_bound_thm` (`Erdos563/Shift.lean`); the statement is that of `Challenge.lean`. -/
+theorem erdos_563_shift_bound :
+    (∀ (n : ℕ) (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) (k t a b : ℕ), 1 ≤ a → t + 2 ≤ k →
+        k.choose 2 - (k - t).choose 2 + 1 ≤ a → b + 1 ≤ (k - t).choose 2 →
+        (∀ Y ⊆ S, Y.card = k → a ≤ edgeCount G Y ∧ edgeCount G Y ≤ b) → S.card < 2 ^ (2 * k - t - 2)) ∧
+    (∀ (n m t : ℕ) (α : ℝ), 0 ≤ α → t + 2 ≤ m →
+        (1 - α) * (m.choose 2 : ℝ) + 1 ≤ ((m - t).choose 2 : ℝ) → 2 ^ (2 * m - t - 2) ≤ n → m < F n α) ∧
+    (∀ (n m : ℕ) (α : ℝ), 0 ≤ α → α < 1 / 2 → 2 ≤ m → Nat.ceil (Real.sqrt (1 - α) * (m : ℝ)) + 1 ≤ m →
+        2 ^ (m + Nat.ceil (Real.sqrt (1 - α) * (m : ℝ)) - 1) ≤ n → m < F n α) ∧
+    (∀ (n : ℕ) (α : ℝ), 0 < α → α < 1 / 2 →
+        (2 : ℝ) ^ (((Nat.ceil (4 / α) + 1 : ℕ) : ℝ) * (1 + Real.sqrt (1 - α))) ≤ n →
+        Nat.floor (Real.log n / Real.log 2 / (1 + Real.sqrt (1 - α))) ≤ F n α) ∧
+    ∀ (n : ℕ) (α : ℝ), 0 < α → α < 1 / 2 →
+      (2 : ℝ) ^ (4 * (1 + Real.sqrt (1 - α)) / (1 - Real.sqrt (1 - α))) ≤ n →
+        Real.log n / Real.log 4 + 1 < (F n α : ℝ) :=
+  erdos_563_shift_bound_thm
+
+end Shift
 
 end Erdos563Struct
 

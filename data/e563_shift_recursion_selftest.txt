@@ -1,0 +1,15 @@
+VIOLATION: S1 window implication fails (plant=P1): n=3 g=7 v=0 X=6
+CONTROL_OK the window of the red neighbourhood shifted by k instead of k - 1
+VIOLATION: S3 leaf bound fails: k=3 a=1 b=1 l=3 bound=3 f=4
+CONTROL_OK the clique size of the leaf bound smaller by one
+VIOLATION: P3 planted: the depth beyond the ceiling was accepted
+CONTROL_OK the depth t** + 1 asserted to satisfy the integer window conditions
+VIOLATION: S6 the closed form fails: alpha=1/24 m=2 q=2
+CONTROL_OK the closed form q + 1 replaced by q
+VIOLATION: S7 planted direction (power bound <= sum bound) fails: alpha=1/10 m=21 t=1
+CONTROL_OK the comparison of the sum bound with the power bound planted the other way round
+VIOLATION: S3 the closed form of l fails at x=0 (l=1)
+CONTROL_OK a wrong constant in the closed form of l
+VIOLATION: S6 q + 1 <= m fails: alpha=1/24 m=24 M=24 q=24
+CONTROL_OK the threshold M(alpha) too small for q + 1 <= m
+planted violations caught: 7 of 7; controls passed: 7 of 7

@@ -6,21 +6,24 @@ kernel checks are `lake build`, `leanchecker` and the out-of-band axiom audit of
 the statement match between Challenge.lean and Solution.lean that a registry makes is
 `lake comparator`. What this script adds is the link to the files of the project and to the upstream file:
 
-  1. the nine definitions the statements reach (`HasBalancedSubsets`, `F`, `edgeCount`, `BalancedCard`,
-     `winLo`, `winHi`, `subsets`, `adjacentPairs`, `Q`) are identical in Challenge.lean and in the
-     project file that declares them, in the same `variable` and `open scoped` context;
-  2. the 60 statements (the 44 of v0.2.0 and the 16 added in v0.3.0) are identical in Challenge.lean,
+  1. the thirteen definitions the statements reach (`HasBalancedSubsets`, `F`, `edgeCount`, `BalancedCard`,
+     `winLo`, `winHi`, `subsets`, `adjacentPairs`, `Q`, `leafSize`, `minShift`, `leafBound`, `sumBound`) are
+     identical in Challenge.lean and in the project file that declares them, in the same `variable` and
+     `open scoped` context;
+  2. the 71 statements (the 44 of v0.2.0, the 16 added in v0.3.0 and the 11 added in v0.4.0) are identical
+     in Challenge.lean,
      Solution.lean and the backing `*_thm` theorems of the project files, each in the `variable` /
+     `open scoped` context of its source file;
   3. the two upstream definitions are copied word for word: Erdos563/Upstream.lean repeats them from the
      pinned file FormalConjectures/ErdosProblems/563.lean (vendored under upstream/, byte for byte, its
      SHA-256 recorded in NOTICE), Erdos563/Definitions.lean repeats the same two definitions, and
      Challenge.lean repeats those of Erdos563/Definitions.lean (by 1); the pinned file still states
      `erdos_563` `by sorry` (open).
 
-Fourteen negative controls at the end show that the comparison fails on a changed statement (in the
-v0.1.1 statements and in a v0.3.0 statement), a missing
-statement, a changed definition (`F`, `winLo`), a dropped `variable` line (in an old section and in a
-v0.3.0 section), a dropped `open scoped` line,
+Seventeen negative controls at the end show that the comparison fails on a changed statement (in the
+v0.1.1 statements, in a v0.3.0 statement and in a v0.4.0 statement), a missing
+statement, a changed definition (`F`, `winLo`, `sumBound`), a dropped `variable` line (in an old section, in
+a v0.3.0 section and in a v0.4.0 section), a dropped `open scoped` line,
 a Solution that differs from the Challenge, a changed upstream definition (in Upstream.lean and in the
 vendored file), a bridge theorem no longer proved by `rfl`, a changed digest in NOTICE, and an upstream
 statement that is no longer open.
@@ -40,15 +43,18 @@ DEFINITIONS = {"HasBalancedSubsets": "Erdos563/Definitions.lean", "F": "Erdos563
                "edgeCount": "Erdos563/Definitions.lean", "BalancedCard": "Erdos563/Definitions.lean",
                "winLo": "Erdos563/Propagation.lean", "winHi": "Erdos563/Propagation.lean",
                "subsets": "Erdos563/Variance.lean", "adjacentPairs": "Erdos563/Variance.lean",
-               "Q": "Erdos563/Variance.lean"}
+               "Q": "Erdos563/Variance.lean", "leafSize": "Erdos563/Shift.lean",
+               "minShift": "Erdos563/Shift.lean", "leafBound": "Erdos563/Shift.lean",
+               "sumBound": "Erdos563/Shift.lean"}
 # section of Challenge.lean / Solution.lean -> the source file whose public theorems it holds
 SECTIONS = {"Definitions": "Erdos563/Definitions.lean", "DoubleCount": "Erdos563/DoubleCount.lean",
             "Structural": "Erdos563/Structural.lean", "Propagation": "Erdos563/Propagation.lean",
             "Ramsey": "Erdos563/Ramsey.lean", "Table": "Erdos563/Table.lean",
             "Symmetric": "Erdos563/Symmetric.lean", "Eight": "Erdos563/Eight.lean",
             "Regimes": "Erdos563/Regimes.lean", "Variance": "Erdos563/Variance.lean",
-            "Subcritical": "Erdos563/Subcritical.lean"}
-N_THEOREMS = 60
+            "Subcritical": "Erdos563/Subcritical.lean", "ShiftSplit": "Erdos563/Shift.lean",
+            "Shift": "Erdos563/Shift.lean"}
+N_THEOREMS = 71
 
 
 def norm(s):
@@ -162,7 +168,7 @@ def check(challenge_text, solution_text, upstream_text, notice_text, upstream_le
     if upstream_lean is None:
         upstream_lean = (root / UPSTREAM_LEAN).read_text(encoding="utf-8")
 
-    # 1. the nine definitions the statements reach: Challenge.lean == source file (text, variable, open)
+    # 1. the thirteen definitions the statements reach: Challenge.lean == source file (text, variable, open)
     pos_c = decl_positions(challenge_text)
     for name, source in DEFINITIONS.items():
         assert def_block(src[source], name) == def_block(challenge_text, name), f"Challenge.lean: definition {name} differs from {source}"
@@ -201,7 +207,7 @@ def check(challenge_text, solution_text, upstream_text, notice_text, upstream_le
     assert sorted(s) == sorted(names), f"Solution.lean proves {sorted(set(s) ^ set(names))} differently"
     pos_s, pos_src = decl_positions(solution_text), {f: decl_positions(t) for f, t in src.items()}
     for name in names:
-        home = [f for f in SECTIONS.values() if name + "_thm" in pos_src[f]]
+        home = [f for f in sorted(set(SECTIONS.values())) if name + "_thm" in pos_src[f]]
         assert len(home) == 1, (name, "backing theorem in", home)
         b = theorem_stmt(src[home[0]], name + "_thm")
         assert c[name] == s[name] == b, (name, c[name], s[name], b)
@@ -253,6 +259,13 @@ def main():
                                            "    (m : ℕ) (hm : 11 ≤ m) (hmfloor : m = Nat.floor (2 / (1 - 2 * α)))\n", 1)}),
         ("a dropped variable line in a v0.3.0 section (Challenge: n no longer a section variable of Variance)",
          {"challenge": lambda t: t.replace("section Variance\n\nvariable {n : ℕ}\n", "section Variance\n\n", 1)}),
+        ("a changed v0.4.0 statement (F_gt_of_shift: 2 ^ (2 * m - t - 2) -> 2 ^ (2 * m - t - 1))",
+         {"challenge": lambda t: t.replace("    (hn : 2 ^ (2 * m - t - 2) ≤ n) : m < F n α := by",
+                                           "    (hn : 2 ^ (2 * m - t - 1) ≤ n) : m < F n α := by", 1)}),
+        ("a changed v0.4.0 definition (sumBound: binom t r -> binom (t + 1) r)",
+         {"challenge": lambda t: t.replace("t.choose r * leafBound k (b - minShift k r)", "(t + 1).choose r * leafBound k (b - minShift k r)", 1)}),
+        ("a dropped variable line in a v0.4.0 section (Challenge: G no longer a section variable of ShiftSplit)",
+         {"challenge": lambda t: t.replace("section ShiftSplit\n\nvariable {n : ℕ}\n\nvariable (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]\n", "section ShiftSplit\n\nvariable {n : ℕ}\n\n", 1)}),
     ]
     for label, mutate in controls:
         which = next(iter(mutate))

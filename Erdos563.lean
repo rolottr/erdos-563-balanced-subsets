@@ -12,4 +12,5 @@ public import Erdos563.Variance
 public import Erdos563.Subcritical
 public import Erdos563.Eight
 public import Erdos563.Witnesses
+public import Erdos563.Shift
 public import Erdos563.Upstream

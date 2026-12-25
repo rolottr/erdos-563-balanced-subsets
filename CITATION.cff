@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Erdős Problem #563 (Balanced 2-Colourings of K_n): Window-Propagation Lower Bounds, the Values of F(n, alpha) for n <= 8, a Uniform Window-Death Theorem, the Three Window Regimes, and a Second-Moment Lower Bound, Lean 4 Proofs"
+title: "Erdős Problem #563 (Balanced 2-Colourings of K_n): Window-Propagation Lower Bounds, the Values of F(n, alpha) for n <= 8, a Uniform Window-Death Theorem, the Three Window Regimes, a Second-Moment Lower Bound, and a Lower Bound of Order log n with a Constant Depending on alpha, Lean 4 Proofs"
 type: software
-version: "0.3.0"
+version: "0.4.0"
 date-released: "2026-12-25"
 license: "Apache-2.0"
 repository-code: "https://github.com/rolottr/erdos-563-balanced-subsets"
@@ -37,13 +37,27 @@ abstract: >-
   the degrees, an exact identity for their variance): m < F(n, alpha) there for m >= 10 and
   n >= 100(10m + 1), hence floor(2/(1 - 2 alpha)) < F(n, alpha) for floor(2/(1 - 2 alpha)) >= 10 (that
   is, for 2/5 <= alpha < 1/2) and n >= 100(10 floor(2/(1 - 2 alpha)) + 1), the constant 2 in
-  (1 - 2 alpha)^-1. Also included are the exhaustive check programs (C and
-  Python) that compute the small values and check the recursions, the window regimes and the
-  second-moment identities. No dependence on alpha beyond those two families and the near-half
-  theorem of others is claimed; the classical Omega((1 - 2 alpha)^-2) discrepancy bound is cited
-  as the stronger asymptotic comparison. The additions of version 0.3.0 were reviewed blind by two
-  independent AI review sessions on 2026-12-25; their corrections of docstrings, wording and
-  packaging are made in this version.
+  (1 - 2 alpha)^-1. Version 0.4.0 adds a lower bound of order log n whose constant
+  depends on alpha, by the shifted-window recursion (splitting a vertex set at a vertex shifts
+  the window by k - 1 on the neighbourhood of the vertex): m < F(n, alpha) once
+  2^(2m - t - 2) <= n for a depth t with (1 - alpha) binom m 2 + 1 <= binom (m - t) 2; in
+  closed form m < F(n, alpha) once ceil(sqrt(1 - alpha) m) + 1 <= m and
+  2^(m + ceil(sqrt(1 - alpha) m) - 1) <= n for 0 <= alpha < 1/2 and 2 <= m; and in logarithmic
+  form floor(log n / log 2 / (1 + sqrt(1 - alpha))) <= F(n, alpha) for 0 < alpha < 1/2 and
+  2^((ceil(4/alpha) + 1)(1 + sqrt(1 - alpha))) <= n, the constant 1/(1 + sqrt(1 - alpha)) in
+  base 2 against 1/2 for the Erdős-Szekeres bound. Also included are the exhaustive check
+  programs (C and Python) that compute the small values and check the recursions, the window
+  regimes, the second-moment identities and the shifted-window recursion. No dependence on alpha
+  of the order of the classical theory is claimed (the two uniform families are constants in n
+  and the log bound has the constant above); the classical Omega((1 - 2 alpha)^-2) discrepancy
+  bound is cited as the stronger asymptotic comparison. The additions of version 0.3.0 were
+  reviewed blind by two independent AI review sessions on 2026-12-25; their corrections of
+  docstrings, wording and packaging were made in version 0.3.0. The additions of version 0.4.0 were
+  checked by the Lean kernel and by an exact check program, and reviewed blind on 2026-12-25 by
+  two independent AI review sessions (a proof-blind statement check and an adversarial review);
+  their corrections of wording, metadata and packaging are made in this version. The constant of
+  the log bound is weaker than the constant 1/(1 - sqrt(alpha) + sqrt(1 - alpha)) claimed in an
+  unrefereed, unformalised third-party manuscript; no novelty is claimed for it as mathematics.
 keywords:
   - Erdős problems
   - Erdős #563

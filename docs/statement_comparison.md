@@ -6,7 +6,8 @@ Lean `v4.37.0` the 32 compared theorems are declared with their public names in 
 theorems named `*_thm`; the names below are the public ones. No statement changed. Version 0.2.0 adds
 the statements of `Erdos563/Symmetric.lean` and `Erdos563/Eight.lean` (listed at the end); the statements
 of v0.1.1 are unchanged. Version 0.3.0 adds the statements of `Erdos563/Regimes.lean`, `Erdos563/Variance.lean`
-and `Erdos563/Subcritical.lean` (listed last); the statements of v0.1.1 and v0.2.0 are unchanged.
+and `Erdos563/Subcritical.lean`; version 0.4.0 adds the statements of `Erdos563/Shift.lean` and its four
+ definitions (listed last); the statements of v0.1.1, v0.2.0 and v0.3.0 are unchanged.
 
 Statement: the theorems of `Erdos563/{Definitions,DoubleCount,Structural,Propagation,Ramsey,Table}.lean`
 of the frozen second version of the proofs. Every one of them is a statement about `Erdos563Struct.F`, a verbatim copy
@@ -28,17 +29,20 @@ upstream file; `scripts/check_statements.py` compares that copy with the vendore
 Before the port, a bridge that also restated the main results with `Erdos563.F` (`*_upstream`) was
 checked against the FormalConjectures package itself.
 The gate (`scripts/lean_gate.py`, run by `verify.sh`): `RESULT: PASS`, standard axioms only, every one of the
-`245` theorems of the proof files, the 2 bridge identities and the 60 public theorems audited
-(`erdos_563_exact_small_values` and `F_eight_bounds` included).
+`269` theorems of the proof files, the 2 bridge identities and the 71 public theorems audited
+(`erdos_563_exact_small_values` and `F_eight_bounds` included); 342 declarations in all.
 
 **The theorem `erdos_563` itself is not proved and nothing here is a claim about it.** The theorems
 are partial results about the same function `F`.
 
-Review status by version: the statements of v0.1.1, of the v0.2.0 additions and of the v0.3.0 additions were
-checked by independent blind statement checks (2026-12-22, 2026-12-24 and 2026-12-25); the back-translation below
-is the author's own, and the v0.3.0 statements were checked blind afterwards: the statement check of 2026-12-25
-found all sixty statements and nine definitions identical in the three places and non-vacuous, and asked for the
-corrections of the docstrings and of this record that are made in this version (`docs/v030_changes.md`).
+Review status by version: the statements of v0.1.1, of the v0.2.0 additions, of the v0.3.0 additions and of the
+v0.4.0 additions were checked by independent blind statement checks (2026-12-22, 2026-12-24 and two on 2026-12-25);
+the back-translation below is the author's own, and the v0.3.0 statements were checked blind afterwards: the
+statement check of 2026-12-25 found all sixty statements and nine definitions of that version identical in the
+three places and non-vacuous, and asked for the corrections of the docstrings and of this record that were made
+in v0.3.0 (`docs/v030_changes.md`). The statement check of the v0.4.0 additions (2026-12-25) found all 71
+statements and 13 definitions identical in the three places, faithful to the upstream definitions and non-vacuous
+(`docs/v040_changes.md`).
 
 ## The statements in Lean, and what they say
 
@@ -231,4 +235,60 @@ vertices and on seeded random graphs on `n ≤ 11`.
 **Back-translation by the author; blind-checked afterwards.** The table above is the author's own reading of the
 Lean statements of v0.3.0. An independent proof-blind back-translation of the same statements was made on
 2026-12-25 by a statement check of another model family (verdict: match, non-vacuous, all sixty statements); its
-findings on the docstrings and on this record are corrected in this version (`docs/v030_changes.md`).
+findings on the docstrings and on this record were corrected in v0.3.0 (`docs/v030_changes.md`).
+
+## The statements added in version 0.4.0 (`Erdos563/Shift.lean`)
+
+Same notation. A *window* `[a, b]` *at size k on the vertex set `S`* is the property that every `k`-subset `Y ⊆ S` has
+`a ≤ e(Y) ≤ b`; `N(v)` is the neighbourhood of `v` in `G`. The four definitions of the file are
+`leafSize b = (⌊√(8b + 1)⌋ + 3)/2`, `minShift k r = r·k + r(r − 1)/2`, `leafBound k b = C(k + leafSize b − 2, k − 1)` and
+`sumBound k t b = ∑_{r=0}^{t} C(t, r)·leafBound k (b − minShift k r)`. Subtraction is truncated in `ℕ`; in the
+statements about `F` the binomial coefficients are read as real numbers.
+
+| Lean name | Plain statement |
+|---|---|
+| `window_shift` | For `2 ≤ k`, `S`, `v ∈ S`: if every `k`-subset `Y ⊆ S` has `a ≤ e(Y) ≤ b`, then every `(k − 1)`-subset `Y` of `S ∖ {v}` inside `N(v)` has `a − (k − 1) ≤ e(Y) ≤ b − (k − 1)`, and every `(k − 1)`-subset `Y` of `S ∖ {v}` outside `N(v)` has `a ≤ e(Y) ≤ b`. |
+| `card_lt_choose_of_window` | For `1 ≤ k`, `1 ≤ a`, `b + 1 ≤ C(k,2)`, `l ≤ k`, `b < C(l,2)`: if every `k`-subset of `S` has `a ≤ e(Y) ≤ b`, then `|S| < C(k + l − 2, k − 1)`. |
+| `leafSize_choose_two_gt` | For every `b`: `b < C(leafSize b, 2)`. |
+| `leafSize_pred_choose_two_le` | For every `b`: `C(leafSize b − 1, 2) ≤ b`. |
+| `card_lt_sum_of_window` | For `1 ≤ a`, `t + 2 ≤ k`, `C(k,2) − C(k − t,2) + 1 ≤ a`, `b + 1 ≤ C(k − t,2)`: if every `k`-subset of `S` has `a ≤ e(Y) ≤ b`, then `|S| < sumBound (k − t) t b`. |
+| `card_lt_two_pow_of_window` | Under the same hypotheses: `|S| < 2^(2k − t − 2)`. |
+| `F_gt_of_shift` | For `0 ≤ α`, `t + 2 ≤ m`, `(1 − α)·C(m,2) + 1 ≤ C(m − t,2)` and `2^(2m − t − 2) ≤ n`: `m < F n α`. |
+| `F_gt_of_sqrt` | For `0 ≤ α`, `α < 1/2`, `2 ≤ m`, `⌈√(1 − α)·m⌉ + 1 ≤ m` and `2^(m + ⌈√(1 − α)·m⌉ − 1) ≤ n`: `m < F n α`. |
+| `F_ge_log_sqrt` | For `0 < α`, `α < 1/2` and `2^((⌈4/α⌉ + 1)·(1 + √(1 − α))) ≤ n`: `⌊(log n / log 2) / (1 + √(1 − α))⌋ ≤ F n α`. |
+| `F_gt_log_of_alpha` | For `0 < α`, `α < 1/2` and `2^(4(1 + √(1 − α))/(1 − √(1 − α))) ≤ n`: `log n / log 4 + 1 < F n α`. |
+| `erdos_563_shift_bound` | The power bound on vertex sets and the four bounds on `F` in one conjunction, quantifier for quantifier. |
+
+Boundary cases and what would make them trivially true:
+
+- **The definitions.** `leafSize b` is the least `l` with `C(l,2) > b` (the two `leafSize` statements), so
+  `leafSize b ≥ 2`: `leafSize b − 1` and `k + leafSize b − 2` do not truncate, and `leafBound k b ≥ k ≥ 1` for `k ≥ 1`.
+  `r(r − 1)` is even, so the division in `minShift` is exact; `minShift k (r + 1) = minShift k r + (k + r)`.
+- **`card_lt_choose_of_window`** forces `l ≥ 2` and `k ≥ 2`, and `C(k + l − 2, k − 1) ≥ k`. It is an asymmetric
+  Erdős–Szekeres bound: an `l`-clique gives a `k`-set with too many edges, an independent `k`-set one with too few.
+- **`card_lt_sum_of_window`.** `1 ≤ a` follows from the shift hypothesis. For a nonempty window `b − minShift (k − t) r`
+  does not truncate, because `minShift (k − t) r ≤ minShift (k − t) t = C(k,2) − C(k − t,2) < a ≤ b`; if the window is
+  empty (`b < a`), the truncated term only makes the bound larger, and then `|S| < k` anyway. The bound is below the
+  Erdős–Szekeres bound `4^(k − 1)` as soon as `t ≥ 1`.
+- **`F_gt_of_shift` and `F_gt_of_sqrt` are stated for `0 ≤ α` and are vacuous at `α = 0`**: `C(m,2) + 1 ≤ C(m − t,2)`
+  and `⌈m⌉ + 1 ≤ m` are impossible there. This is as it must be: `α = 0` is the Ramsey case, where the method gives
+  nothing beyond Erdős–Szekeres. For `α ≥ 1/2` the conclusion is the trivial `m < n + 1`. No subtraction truncates
+  (`2m − t − 2 ≥ m ≥ 2` in the first, `m + q − 1 ≥ 3` in the second).
+- **`F_ge_log_sqrt` and `F_gt_log_of_alpha` require `0 < α < 1/2`.** In the first, `/` associates to the left,
+  `(log n / log 2) / (1 + √(1 − α))`; `⌈4/α⌉ + 1 ≥ 10`, so the argument of `Nat.floor` is at least `10`. In the
+  second the denominator `1 − √(1 − α)` is positive.
+- **No colouring is constructed.** All of them are obstructions.
+
+Non-vacuity: `Erdos563/Witnesses.lean` is unchanged from v0.3.0, so there are no new `decide` witnesses; the
+instances are checked by the exact check program `tools/erdos563_shift_recursion.py` and were confirmed by the blind
+reviews. On the pentagon (`C_5`, every 3-set has `1` or `2` edges): `window_shift` and `card_lt_choose_of_window` at
+`k = 3`, `[a, b] = [1, 2]`, `l = 3` (`5 < 6`); on the same graph at `k = 5`, `t = 1`, `[a, b] = [5, 5]`:
+`5 < sumBound 4 1 5 = 30 < 2^7 = 128`. At `α = 2/5`: `F_gt_of_shift` at `m = 6`, `t = 1`, `n = 512`
+(`(3/5)·15 + 1 = 10 = C(5,2)`, `2^9 = 512`); `F_gt_of_sqrt` at `m = 6`, `n = 1024` (`q = 5`, `2^10 = 1024`);
+`F_ge_log_sqrt` at `n = 2^20` (`11 ≤ F`); `F_gt_log_of_alpha` at `n = 2^32`.
+
+**Back-translation by the author; blind-checked afterwards.** The table above is the author's own reading of the
+Lean statements of v0.4.0. An independent proof-blind back-translation of the same statements was made on
+2026-12-25 by a statement check of another model family (verdict: match, non-vacuous, all 71 statements and
+13 definitions, the thirteen earlier modules byte-identical to v0.3.0); its findings on the metadata and on this
+record are corrected in this version (`docs/v040_changes.md`).

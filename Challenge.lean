@@ -12,10 +12,11 @@ of google-deepmind/formal-conjectures the open statement is `erdos_563`, over th
 `Erdos563.HasBalancedSubsets` and `Erdos563.F` (commit `6fbb54f24ccc2e64dcfaffc28c58950e377110d2`, the last one that touched the file).
 **The problem is open and is not claimed here.**
 
-This file states sixty theorems of the repository, each left as a `sorry` hole here and proved in
+This file states seventy-one theorems of the repository, each left as a `sorry` hole here and proved in
 `Solution.lean`. The definitions they mention are copied word for word from the project files
 (`HasBalancedSubsets`, `F`, `edgeCount`, `BalancedCard` from `Erdos563/Definitions.lean`; `winLo`, `winHi`
-from `Erdos563/Propagation.lean`; `subsets`, `adjacentPairs`, `Q` from `Erdos563/Variance.lean`), so that
+from `Erdos563/Propagation.lean`; `subsets`, `adjacentPairs`, `Q` from `Erdos563/Variance.lean`; `leafSize`,
+`minShift`, `leafBound`, `sumBound` from `Erdos563/Shift.lean`), so that
 this file depends on Mathlib only; `HasBalancedSubsets` and
 `F` are the upstream definitions word for word. The explanatory docstrings are in the project files.
 
@@ -46,7 +47,7 @@ some 2-colouring of `K_n` has `α binom |X| 2 < e(X) < (1 - α) binom |X| 2` for
   Ramsey comparison; the two closed forms and `F_ge_of_floor_exact` are stated separately.
 * Erdős–Szekeres `es_aux`, `card_lt_pow_of_hasBalancedSubsets`, and `F_gt_log` (`log n / log 4 < F(n, α)`);
   `hasBalancedSubsets_zero_iff` (`F(n, 0)` and Ramsey numbers).
-* The exact three-regime dichotomy of every symmetric window (v0.3.0, `Erdos563/Regimes.lean`): for `m ≥ 3`
+* The exact three-regime dichotomy of every initially nonempty symmetric window (v0.3.0, `Erdos563/Regimes.lean`): for `m ≥ 3`
   and `a + b = binom m 2` the window `[a, b]` of width `σ = b − a` propagated by `winLo` / `winHi` is
   dying, subcritical or supercritical according as `σ < ⌊m/2⌋`, `⌊m/2⌋ ≤ σ ≤ m − 2`, or `σ ≥ m − 1`:
   in the dying regime (`m = 2k + 1` odd, `m = 2k + 2` even) it is empty by exactly one at the size
@@ -57,8 +58,9 @@ some 2-colouring of `K_n` has `α binom |X| 2 < e(X) < (1 - α) binom |X| 2` for
   regime it is non-empty at every size (`supercritical_window`).  Hence `m < F(n, α)` for every `α`-window
   of size `m` in the dying range once `n` is large enough (`F_gt_of_dichotomy`), in particular
   `m < F(n, α)` whenever `(1 − 2α)·binom m 2 ≤ ⌊m/2⌋` and `n ≥ m + 2⌊m/2⌋` (`F_ge_of_dichotomy`).
-  Constant `1` in `(1 − 2α)⁻¹` is the ceiling of the window method: the subcritical range is exactly where
-  the windows never die.
+  Constant `1` in `(1 − 2α)⁻¹` is the ceiling of the window method: the windows of the subcritical and of
+  the supercritical regime never die, and an `α`-window that is empty at its own size (as at `m = 3`,
+  `α = 1/3`) is an obstruction without any propagation step (`F_gt_of_no_integer`).
 * The second-order obstruction in the subcritical range (v0.3.0, `Erdos563/Variance.lean`,
   `Erdos563/Subcritical.lean`): the exact second moment of the edge counts of the `j`-subsets
   (`sum_edgeCount_sq_subsets`: `∑ e(X)² = E·C(n−2,j−2) + T·C(n−3,j−3) + (E² − E − T)·C(n−4,j−4)` with
@@ -72,10 +74,29 @@ some 2-colouring of `K_n` has `α binom |X| 2 < e(X) < (1 - α) binom |X| 2` for
   the constant-`2` corollary `⌊2/(1 − 2α)⌋ < F(n, α)` for `0 ≤ α < 1/2`, `⌊2/(1 − 2α)⌋ ≥ 10`,
   `n ≥ 100(10⌊2/(1 − 2α)⌋ + 1)` (`F_gt_of_floor_two_delta`): against the constant `1` of the window
   method, `2⌊(1 − α)/(1 − 2α)⌋ + 1 ≤ F(n, α)`.
+* The shifted-window recursion (v0.4.0, `Erdos563/Shift.lean`): a lower bound of order `log n` whose
+  constant depends on `α`.  `window_shift`: if every `k`-set of a vertex set `S` has between `a` and `b`
+  edges, then for every vertex `v ∈ S` the `(k − 1)`-sets of `S ∖ {v}` inside the neighbourhood of `v` have
+  between `a − (k − 1)` and `b − (k − 1)` edges and those outside it between `a` and `b`.
+  `card_lt_choose_of_window` (the leaf bound): a graph whose `k`-sets have between `a` and `b` edges with
+  `1 ≤ a`, `b + 1 ≤ binom k 2` and `b < binom l 2` for some `l ≤ k` has fewer than `binom (k + l − 2) (k − 1)`
+  vertices.  `leafSize b = (⌊√(8b + 1)⌋ + 3)/2` is the least `l` with `binom l 2 > b`
+  (`leafSize_choose_two_gt`, `leafSize_pred_choose_two_le`), `leafBound k b = binom (k + leafSize b − 2) (k − 1)`,
+  `minShift k r = r k + r(r − 1)/2`, and `sumBound k t b = ∑_{r ≤ t} binom t r · leafBound k (b − minShift k r)`.
+  `card_lt_sum_of_window`: `S.card < sumBound (k − t) t b` if the largest shift `binom k 2 − binom (k − t) 2`
+  of `t` steps stays below `a` and `b + 1 ≤ binom (k − t) 2`; `card_lt_two_pow_of_window`: then
+  `S.card < 2^(2k − t − 2)`, below the Erdős–Szekeres bound `4^(k − 1)` for `t ≥ 1`.  For `F`:
+  `F_gt_of_shift`: `m < F(n, α)` once `2^(2m − t − 2) ≤ n` for a depth `t` with `t + 2 ≤ m` and
+  `(1 − α) binom m 2 + 1 ≤ binom (m − t) 2`; `F_gt_of_sqrt`: with `q = ⌈√(1 − α) m⌉`, `m < F(n, α)` once
+  `q + 1 ≤ m` and `2^(m + q − 1) ≤ n`; `F_ge_log_sqrt`: for `0 < α < 1/2` and
+  `2^((⌈4/α⌉ + 1)(1 + √(1 − α))) ≤ n`, `⌊log n / log 2 / (1 + √(1 − α))⌋ ≤ F(n, α)`; `F_gt_log_of_alpha`:
+  for `0 < α < 1/2` and `2^(4(1 + √(1 − α))/(1 − √(1 − α))) ≤ n`, `log n / log 4 + 1 < F(n, α)`;
+  `erdos_563_shift_bound` bundles five of them.
 
 Not claimed: the asymptotic statement `erdos_563`, any upper bound of order `log n`, and any lower bound
 with a dependence on `α` beyond the families above (`D + 2 ≤ F(n, α)`, `2⌊(1 − α)/(1 − 2α)⌋ + 1 ≤ F(n, α)`,
-`⌊2/(1 − 2α)⌋ < F(n, α)`); the threshold `n ≥ 100(10m + 1)` is not meant to be sharp.
+`⌊2/(1 − 2α)⌋ < F(n, α)`, and `c(α) log n` with `c(α) = 1/(1 + √(1 − α))` in base 2); the threshold
+`n ≥ 100(10m + 1)` is not meant to be sharp, nor are the thresholds of the log form.
 -/
 
 @[expose] public section
@@ -588,6 +609,121 @@ theorem F_gt_of_floor_two_delta (α : ℝ) (hα : 0 ≤ α) (hαhalf : α < 1 / 
   sorry
 
 end Subcritical
+
+section ShiftSplit
+
+variable {n : ℕ}
+
+variable (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+
+open scoped Classical
+
+/-- The statement of `window_shift_thm` (`Erdos563/Shift.lean`), copied word for word. -/
+theorem window_shift {S : Finset (Fin n)} {k a b : ℕ} (hk : 2 ≤ k) {v : Fin n} (hv : v ∈ S)
+    (hwin : ∀ Y ⊆ S, Y.card = k → a ≤ edgeCount G Y ∧ edgeCount G Y ≤ b) :
+    (∀ Y ⊆ (S.erase v).filter (fun u => G.Adj v u), Y.card = k - 1 →
+        a - (k - 1) ≤ edgeCount G Y ∧ edgeCount G Y ≤ b - (k - 1)) ∧
+    ∀ Y ⊆ (S.erase v).filter (fun u => ¬ G.Adj v u), Y.card = k - 1 →
+      a ≤ edgeCount G Y ∧ edgeCount G Y ≤ b := by
+  sorry
+
+end ShiftSplit
+
+section Shift
+
+variable {n : ℕ}
+
+open scoped Classical
+
+/-- Copied word for word from `Erdos563/Shift.lean`. -/
+def leafSize (b : ℕ) : ℕ := (Nat.sqrt (8 * b + 1) + 3) / 2
+
+/-- Copied word for word from `Erdos563/Shift.lean`. -/
+def minShift (k r : ℕ) : ℕ := r * k + r * (r - 1) / 2
+
+/-- Copied word for word from `Erdos563/Shift.lean`. -/
+def leafBound (k b : ℕ) : ℕ := (k + leafSize b - 2).choose (k - 1)
+
+/-- Copied word for word from `Erdos563/Shift.lean`. -/
+def sumBound (k t b : ℕ) : ℕ := ∑ r ∈ Finset.range (t + 1), t.choose r * leafBound k (b - minShift k r)
+
+/-- The statement of `card_lt_choose_of_window_thm` (`Erdos563/Shift.lean`), copied word
+  for word. -/
+theorem card_lt_choose_of_window (G : SimpleGraph (Fin n)) {S : Finset (Fin n)} {k a b l : ℕ}
+    (hk : 1 ≤ k) (ha : 1 ≤ a) (hb : b + 1 ≤ k.choose 2) (hlk : l ≤ k) (hbl : b < l.choose 2)
+    (hwin : ∀ Y ⊆ S, Y.card = k → a ≤ edgeCount G Y ∧ edgeCount G Y ≤ b) :
+    S.card < (k + l - 2).choose (k - 1) := by
+  sorry
+
+/-- The statement of `leafSize_choose_two_gt_thm` (`Erdos563/Shift.lean`), copied word for
+  word. -/
+theorem leafSize_choose_two_gt (b : ℕ) : b < (leafSize b).choose 2 := by
+  sorry
+
+/-- The statement of `leafSize_pred_choose_two_le_thm` (`Erdos563/Shift.lean`), copied
+  word for word. -/
+theorem leafSize_pred_choose_two_le (b : ℕ) : ((leafSize b) - 1).choose 2 ≤ b := by
+  sorry
+
+/-- The statement of `card_lt_sum_of_window_thm` (`Erdos563/Shift.lean`), copied word for word. -/
+theorem card_lt_sum_of_window :
+    ∀ (t k : ℕ) (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) (a b : ℕ), 1 ≤ a → t + 2 ≤ k →
+      k.choose 2 - (k - t).choose 2 + 1 ≤ a → b + 1 ≤ (k - t).choose 2 →
+      (∀ Y ⊆ S, Y.card = k → a ≤ edgeCount G Y ∧ edgeCount G Y ≤ b) →
+      S.card < sumBound (k - t) t b := by
+  sorry
+
+/-- The statement of `card_lt_two_pow_of_window_thm` (`Erdos563/Shift.lean`), copied word
+  for word. -/
+theorem card_lt_two_pow_of_window (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) (k t a b : ℕ)
+    (ha : 1 ≤ a) (htk : t + 2 ≤ k) (hMa : k.choose 2 - (k - t).choose 2 + 1 ≤ a)
+    (hMb : b + 1 ≤ (k - t).choose 2)
+    (hwin : ∀ Y ⊆ S, Y.card = k → a ≤ edgeCount G Y ∧ edgeCount G Y ≤ b) :
+    S.card < 2 ^ (2 * k - t - 2) := by
+  sorry
+
+/-- The statement of `F_gt_of_shift_thm` (`Erdos563/Shift.lean`), copied word for word. -/
+theorem F_gt_of_shift (m t : ℕ) (α : ℝ) (hα : 0 ≤ α) (htk : t + 2 ≤ m)
+    (hC : (1 - α) * (m.choose 2 : ℝ) + 1 ≤ ((m - t).choose 2 : ℝ))
+    (hn : 2 ^ (2 * m - t - 2) ≤ n) : m < F n α := by
+  sorry
+
+/-- The statement of `F_gt_of_sqrt_thm` (`Erdos563/Shift.lean`), copied word for word. -/
+theorem F_gt_of_sqrt (m : ℕ) (α : ℝ) (hα : 0 ≤ α) (hαhalf : α < 1 / 2) (hm : 2 ≤ m)
+    (hq : Nat.ceil (Real.sqrt (1 - α) * (m : ℝ)) + 1 ≤ m)
+    (hn : 2 ^ (m + Nat.ceil (Real.sqrt (1 - α) * (m : ℝ)) - 1) ≤ n) : m < F n α := by
+  sorry
+
+/-- The statement of `F_ge_log_sqrt_thm` (`Erdos563/Shift.lean`), copied word for word. -/
+theorem F_ge_log_sqrt (n : ℕ) (α : ℝ) (hα : 0 < α) (hαhalf : α < 1 / 2)
+    (hn : (2 : ℝ) ^ (((Nat.ceil (4 / α) + 1 : ℕ) : ℝ) * (1 + Real.sqrt (1 - α))) ≤ n) :
+    Nat.floor (Real.log n / Real.log 2 / (1 + Real.sqrt (1 - α))) ≤ F n α := by
+  sorry
+
+/-- The statement of `F_gt_log_of_alpha_thm` (`Erdos563/Shift.lean`), copied word for word. -/
+theorem F_gt_log_of_alpha (n : ℕ) (α : ℝ) (hα : 0 < α) (hαhalf : α < 1 / 2)
+    (hn : (2 : ℝ) ^ (4 * (1 + Real.sqrt (1 - α)) / (1 - Real.sqrt (1 - α))) ≤ n) :
+    Real.log n / Real.log 4 + 1 < (F n α : ℝ) := by
+  sorry
+
+/-- The statement of `erdos_563_shift_bound_thm` (`Erdos563/Shift.lean`), copied word for word. -/
+theorem erdos_563_shift_bound :
+    (∀ (n : ℕ) (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) (k t a b : ℕ), 1 ≤ a → t + 2 ≤ k →
+        k.choose 2 - (k - t).choose 2 + 1 ≤ a → b + 1 ≤ (k - t).choose 2 →
+        (∀ Y ⊆ S, Y.card = k → a ≤ edgeCount G Y ∧ edgeCount G Y ≤ b) → S.card < 2 ^ (2 * k - t - 2)) ∧
+    (∀ (n m t : ℕ) (α : ℝ), 0 ≤ α → t + 2 ≤ m →
+        (1 - α) * (m.choose 2 : ℝ) + 1 ≤ ((m - t).choose 2 : ℝ) → 2 ^ (2 * m - t - 2) ≤ n → m < F n α) ∧
+    (∀ (n m : ℕ) (α : ℝ), 0 ≤ α → α < 1 / 2 → 2 ≤ m → Nat.ceil (Real.sqrt (1 - α) * (m : ℝ)) + 1 ≤ m →
+        2 ^ (m + Nat.ceil (Real.sqrt (1 - α) * (m : ℝ)) - 1) ≤ n → m < F n α) ∧
+    (∀ (n : ℕ) (α : ℝ), 0 < α → α < 1 / 2 →
+        (2 : ℝ) ^ (((Nat.ceil (4 / α) + 1 : ℕ) : ℝ) * (1 + Real.sqrt (1 - α))) ≤ n →
+        Nat.floor (Real.log n / Real.log 2 / (1 + Real.sqrt (1 - α))) ≤ F n α) ∧
+    ∀ (n : ℕ) (α : ℝ), 0 < α → α < 1 / 2 →
+      (2 : ℝ) ^ (4 * (1 + Real.sqrt (1 - α)) / (1 - Real.sqrt (1 - α))) ≤ n →
+        Real.log n / Real.log 4 + 1 < (F n α : ℝ) := by
+  sorry
+
+end Shift
 
 end Erdos563Struct
 

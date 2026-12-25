@@ -1,18 +1,49 @@
-# Erdős Problem #563 (Balanced 2-Colourings of Kₙ): Window-Propagation Lower Bounds, the Values of F(n, α) for n ≤ 8, a Uniform Window-Death Theorem, the Three Window Regimes, and a Second-Moment Lower Bound — Lean 4 Proofs
+# Erdős Problem #563 (Balanced 2-Colourings of Kₙ): Window-Propagation Lower Bounds, the Values of F(n, α) for n ≤ 8, a Uniform Window-Death Theorem, the Three Window Regimes, a Second-Moment Lower Bound, and a Lower Bound of Order log n with a Constant Depending on α — Lean 4 Proofs
 
-**Version 0.3.0. Preliminary.** It adds two results to v0.2.0 and changes none of its forty-four compared
+**Version 0.4.0. Preliminary.** It adds one result to v0.3.0 and changes none of its sixty compared statements:
+**a lower bound of order `log n` whose constant depends on `α`.** The lower bounds of the earlier versions that
+grow with `n` all come from Erdős–Szekeres (`log n / log 4 < F(n, α)`, whatever `α`); the bounds of the earlier
+versions that depend on `α` are constants in `n`. The new file `Erdos563/Shift.lean` splits the vertex set at a
+vertex: if every `k`-set of a vertex set `S` has between `a` and `b` edges, then for every vertex `v` of `S` the
+`(k − 1)`-sets of `S ∖ {v}` inside the neighbourhood of `v` have between `a − (k − 1)` and `b − (k − 1)` edges and
+those outside it between `a` and `b` edges (`window_shift`); `t` steps of this give
+`S.card < 2^(2k − t − 2)` whenever the largest shift `binom k 2 − binom (k − t) 2` stays below `a` and
+`b + 1 ≤ binom (k − t) 2` (`card_lt_two_pow_of_window`), with a sharper explicit sum bound
+(`card_lt_sum_of_window`) whose leaf term is an asymmetric Erdős–Szekeres bound (`card_lt_choose_of_window`).
+Hence `m < F(n, α)` once `2^(2m − t − 2) ≤ n` for a depth `t` with `t + 2 ≤ m` and
+`(1 − α) binom m 2 + 1 ≤ binom (m − t) 2` (`F_gt_of_shift`); in closed form `m < F(n, α)` once
+`2^(m + ⌈√(1 − α) m⌉ − 1) ≤ n` and `⌈√(1 − α) m⌉ + 1 ≤ m` (`F_gt_of_sqrt`); and in logarithmic form, for
+`0 < α < 1/2` and `2^((⌈4/α⌉ + 1)(1 + √(1 − α))) ≤ n`, `⌊log n / log 2 / (1 + √(1 − α))⌋ ≤ F(n, α)`
+(`F_ge_log_sqrt`): the constant `1/(1 + √(1 − α))` in base `2`, strictly larger than `1/2` for every
+`α ∈ (0, 1/2)`, and `log n / log 4 + 1 < F(n, α)` once `2^(4(1 + √(1 − α))/(1 − √(1 − α))) ≤ n`
+(`F_gt_log_of_alpha`). The thresholds are explicit and are not meant to be sharp. Eleven new compared theorems
+(71 in all) and four new definitions. **The v0.4.0 additions pass the mechanical gate (kernel, kernel replay, axiom
+audit), the comparator dry run and the two independent kernels, and were reviewed blind on 2026-12-25 in the same two
+forms as v0.2.0 and v0.3.0: the statement check found all 71 statements and 13 definitions identical in the three
+places, faithful to the problem and non-vacuous; the adversarial review found no mathematical or kernel objection;
+both asked for corrections of wording, metadata and packaging only, which are made in this version (no Lean
+statement, definition or proof body changed; the only Lean edit is a docstring of `Challenge.lean`).** Every claim was tested with that check program (`tools/erdos563_shift_recursion.py`; seven planted
+violations rejected) before it was written in Lean, and the prior-work search was repeated on 2026-12-25 with the
+structured record of `erdosledger.com` included, which lists no claim on the problem. That search also lists a third-party manuscript (a public repository, 24–25 December 2026; not refereed, not formalised) that claims a stronger explicit bound of the same kind, `F(n, α) ≥ 1 + ⌊(⌊log n / log 2⌋ + 1)/(1 − √α + √(1 − α))⌋`:
+**the bound of v0.4.0 is therefore not the first explicit constant depending on `α`, but, as far as found, the first
+one checked by a proof assistant**, and it is weaker than that claim for every `α > 0` (see **Prior work**). The
+mathematics is elementary (Erdős–Szekeres and a recursion over a vertex split); no new mathematics is claimed beyond
+the statements. The earlier
+versions: **v0.3.0** added two results to v0.2.0 and changed none of its forty-four compared
 statements: **the exact three-regime dichotomy of a symmetric window** under the deletion-identity propagation
-(dying, subcritical, supercritical, with the exact death size), which shows that the window-propagation method of
-v0.1.1–v0.2.0 proves `m < F(n, α)` exactly for the dying `α`-windows, so that its constant `1` in `(1 − 2α)⁻¹` is the
-ceiling of that method; and **a second-moment obstruction in the subcritical range**, which gives
+(dying, subcritical, supercritical, with the exact death size; the three regimes are those of the initially nonempty
+symmetric windows, and the windows of both surviving regimes stay non-empty at every size), which shows that the
+window-propagation method of v0.1.1–v0.2.0 proves `m < F(n, α)` exactly through a dying `α`-window — an `α`-window
+that is empty at its own size, as at `m = 3`, `α = 1/3`, is an obstruction without any propagation step — so that its
+constant `1` in `(1 − 2α)⁻¹` is the ceiling of that method; and **a second-moment obstruction in the subcritical range**, which gives
 `m < F(n, α)` there for `m ≥ 10` and `n ≥ 100(10m + 1)` and hence `⌊2/(1 − 2α)⌋ < F(n, α)` for `⌊2/(1 − 2α)⌋ ≥ 10`
 (that is, for `2/5 ≤ α < 1/2`) and `n ≥ 100(10⌊2/(1 − 2α)⌋ + 1)`: the constant `2` in `(1 − 2α)⁻¹`. The v0.3.0 additions
 (three new files, sixteen new compared theorems) pass the mechanical gate (kernel, kernel replay, axiom audit), the
 comparator dry run and the two independent kernels, and were reviewed blind on 2026-12-25 in the same two forms as
 v0.2.0 (a proof-blind statement check and an adversarial review): between them they cover the sixty statements and
 the nine definitions (match, non-vacuous), the proofs, the Gate-0 record, the metadata, the prior-work record and the
-kernel replays, and both asked for corrections of docstrings, wording and packaging only. Those corrections are made
-in this version: no Lean statement, no definition and no proof body changed, and the reviews were made before them.
+kernel replays, and both asked for corrections of docstrings, wording and packaging only. Those corrections were made
+in v0.3.0: no Lean statement, no definition and no proof body changed, and the reviews were made before them.
 The mathematics is elementary: a step of the recursion is one division, and the second-order argument is a count of
 pairs of edges with Cauchy–Schwarz; no new mathematics is claimed. The earlier versions: the v0.1.1 proofs pass the
 mechanical gate and a comparator dry run, and the frozen v0.1.1 proofs were checked by two independent blind AI
@@ -43,13 +74,18 @@ settle it and does not touch the asymptotic question.** It contains three things
    window (dying / subcritical / supercritical), and the second-moment obstruction in the subcritical range:
    $\lfloor 2/(1-2\alpha)\rfloor < F(n,\alpha)$ for $\lfloor 2/(1-2\alpha)\rfloor \ge 10$ and
    $n \ge 100(10\lfloor 2/(1-2\alpha)\rfloor + 1)$, against
-   $2\lfloor(1-\alpha)/(1-2\alpha)\rfloor + 1 \le F(n,\alpha)$ of v0.2.0. The mathematics is elementary double
-   counting (and, in v0.3.0, a count of pairs of edges with Cauchy–Schwarz); no new mathematics is claimed.
+   $2\lfloor(1-\alpha)/(1-2\alpha)\rfloor + 1 \le F(n,\alpha)$ of v0.2.0; and **(v0.4.0)** a lower bound of
+   order $\log n$ with a constant depending on $\alpha$: $\lfloor \log n / \log 2 / (1 + \sqrt{1-\alpha}) \rfloor \le F(n,\alpha)$
+   for $0 < \alpha < 1/2$ and $2^{(\lceil 4/\alpha \rceil + 1)(1 + \sqrt{1-\alpha})} \le n$
+   (`F_ge_log_sqrt`), against the Erdős–Szekeres bound $\log n / \log 4 < F(n,\alpha)$, with the explicit
+   power-of-two bounds `F_gt_of_shift` and `F_gt_of_sqrt` behind it. The mathematics is elementary combinatorics
+   (double counting; in v0.3.0, a count of pairs of edges with Cauchy–Schwarz; in v0.4.0, Erdős–Szekeres and a
+   recursion over a vertex split); no new mathematics is claimed beyond the statements.
 2. **An exhaustive search** (`tools/`, `data/`): every colouring of $K_n$ for $n \le 8$ enumerated by a C program
    and cross-checked by pure Python up to $n = 7$; it finds the values that Lean proves and a finite check of the
    propagation recursion on odd $D \le 399$ that v0.2.0 turns into a theorem for every odd $D$; v0.2.0 adds a
    check program for its own two results; v0.3.0 adds one for the three window regimes and the second-moment
-   identities.
+   identities; v0.4.0 adds one for the shifted-window recursion, its closed form and its bounds.
 3. **A one-command check** (`verify.sh`) that replays every module in the kernel, audits the axioms of every
    theorem out of band, and reruns the search.
 
@@ -103,8 +139,8 @@ value $n + 1$ means "no colouring of $K_n$ works".
 
 Everything in this section is proved in Lean 4 (Lean and Mathlib `v4.37.0`, Lean's module system), replayed by the
 toolchain's `leanchecker`, and audited out of band for axioms: only `propext`, `Quot.sound` and `Classical.choice`
-occur. There is no `sorry`, `admit` or `native_decide` in the proof files. The twelve proof files of `Erdos563/` hold
-`245` theorems; the `60` named below are declared with their public names in `Solution.lean` over
+occur. There is no `sorry`, `admit` or `native_decide` in the proof files. The thirteen proof files of `Erdos563/` hold
+`269` theorems; the `71` named below are declared with their public names in `Solution.lean` over
 backing theorems (`*_thm`) of those files, and `Challenge.lean` states them over Mathlib only. Write $C(k,2)$ for
 $\binom{k}{2}$ and $e(X)$ for the number of red edges inside $X$.
 
@@ -190,8 +226,11 @@ only on `m` and `σ`, and there are exactly three regimes:
 | subcritical | `⌊m/2⌋ ≤ σ ≤ m − 2` | the width is `σ + t` at the sizes `m + 2t` (even `m`: `m + 1 + 2t`) and `σ + t + 1` one size later, and the window is non-empty at every size (`Erdos563Struct.subcritical_window_odd`, `Erdos563Struct.subcritical_window_even`) |
 | supercritical | `σ ≥ m − 1` | non-empty at every size, and the width at the size `m + i` is at least `m + i − 1` (`Erdos563Struct.supercritical_window`) |
 
-So the death criterion `F_gt_of_window_dead` of v0.1.1 applies to a symmetric window exactly in the dying regime:
-the window-propagation method proves `m < F(n, α)` for the dying `α`-windows and for no other.
+So the death criterion `F_gt_of_window_dead` of v0.1.1 applies to an initially nonempty symmetric window exactly in
+the dying regime, and the windows of the other two regimes never die: the window-propagation method proves
+`m < F(n, α)` through a dying `α`-window and through no other. An `α`-window that is empty at its own size (as at
+`m = 3`, `α = 1/3`, where no integer lies strictly between `1` and `2`) is an obstruction without any propagation
+step (`F_gt_of_no_integer`); the three-regime statements classify the initially nonempty windows.
 `Erdos563Struct.F_gt_of_dichotomy`: for `m ≥ 3`, if every integer strictly inside the `α`-window of size `m` lies
 in `[f + 1, C(m,2) − f − 1]` and the width `σ = C(m,2) − 2f − 2` satisfies `2σ < 2⌊m/2⌋`, then `m < F(n, α)` once
 `n ≥ m + 2σ + 2` (for `0 ≤ α` the hypothesis on the integers is `window_of_alpha`; for `α < 0` the `α`-window is all
@@ -199,9 +238,14 @@ of `[0, C(m,2)]` and the hypothesis fails). In terms of `α`, `Erdos563Struct.F_
 `(1 − 2α)·C(m,2) ≤ ⌊m/2⌋` and `n ≥ m + 2⌊m/2⌋` imply `m < F(n, α)`. Since `C(m,2) = m(m − 1)/2`, the last
 condition is `(1 − 2α)(m − 1) ≤ 1` for even `m` and `(1 − 2α)·m ≤ 1` for odd `m`: in both cases it gives
 `m < F(n, α)` at least throughout `m ≤ 1/(1 − 2α)`, and for even `m` throughout `m ≤ 1 + 1/(1 − 2α)` (with `m ≥ 3`):
-a dependence of order $(1-2\alpha)^{-1}$ with the constant `1`, in one statement for every `α`. The uniform family of v0.2.0 is the case `m = D + 1` with `D` odd and
-`α ≥ (D − 1)/(2D)`: there the width is `σ = (D − 3)/2` and `F_gt_of_dichotomy` needs `n ≥ m + 2σ + 2 = 2D`, the
-death size of v0.2.0. **What this is:** the exact range of validity of the window method: constant `1` in
+a dependence of order $(1-2\alpha)^{-1}$ with the constant `1`, in one statement for every `α`. The uniform family of v0.2.0 is the case `m = D + 1` with `D` odd, read at the
+threshold `α = (D − 1)/(2D)`: the *threshold interval* has the width `σ = (D − 3)/2` and dies at the size `2D`, and
+`F_gt_of_dichotomy` needs `n ≥ m + 2σ + 2 = 2D`, the death size of v0.2.0. For a larger `α` the actual `α`-window of
+the same size is contained in the threshold interval (the window shrinks as `α` grows), so it dies no later than the
+threshold interval: at `D = 7` the threshold interval is `[13, 15]` at the size `8` and first becomes empty at the size
+`14`, while at `α = 13/28` the window is `[14, 14]` and is empty from the size `10` on. The uniform bound applies
+throughout `α ≥ (D − 1)/(2D)` because it argues on the threshold interval, which contains the admissible counts of
+every larger `α`. **What this is:** the exact range of validity of the window method: constant `1` in
 $(1-2\alpha)^{-1}$ is its ceiling, since no subcritical or supercritical window ever dies. **What it is not:** a
 better constant; that needs the second moment.
 
@@ -250,6 +294,53 @@ the classical dependence $(1-2\alpha)^{-2}$ (see **What is not claimed**), a sta
 `100(10m + 1)`, or new mathematics: a second-moment count with Cauchy–Schwarz is a standard technique of
 discrepancy arguments.
 
+**The shifted-window recursion: a lower bound of order `log n` with a constant depending on `α`** (v0.4.0,
+`Erdos563/Shift.lean`). A window `[a, b]` at size `k` on a vertex set `S` is the property that every `k` vertices
+of `S` have between `a` and `b` edges. The lower bounds above that grow with `n` come from Erdős–Szekeres and have
+a constant that does not depend on `α` (`F_gt_log`); the bounds above that depend on `α` are constants in `n`.
+The recursion splits `S` at a vertex `v`: the `k`-sets `Y ∪ {v}` with `Y` inside the neighbourhood of `v` have
+`e(Y) + (k − 1)` edges and those with `Y` outside it have `e(Y)` edges (`edgeCount_eq_erase_add_nbrCount`).
+
+| Declaration | Statement |
+|---|---|
+| `Erdos563Struct.window_shift` | **The neighbourhood split.** If every `k`-set of `S` (`2 ≤ k`) has between `a` and `b` edges and `v ∈ S`, then the `(k − 1)`-sets of `S ∖ {v}` whose vertices are all neighbours of `v` have between `a − (k − 1)` and `b − (k − 1)` edges, and the `(k − 1)`-sets of `S ∖ {v}` with no neighbour of `v` have between `a` and `b` edges. |
+| `Erdos563Struct.card_lt_choose_of_window` | **The leaf bound** (an asymmetric Erdős–Szekeres bound, from `es_aux`). If every `k`-set of `S` has between `a` and `b` edges, with `1 ≤ a`, `b + 1 ≤ binom k 2` and `b < binom l 2` for some `l ≤ k`, then `S` has fewer than `binom (k + l − 2) (k − 1)` vertices: Erdős–Szekeres gives an `l`-clique (too many edges inside any `k`-set containing it) or an independent `k`-set (too few). With `l = k` this is `S.card < 4^(k − 1)`. |
+| `Erdos563Struct.leafSize_choose_two_gt`, `leafSize_pred_choose_two_le` | `leafSize b = (⌊√(8b + 1)⌋ + 3)/2` is the least `l` with `binom l 2 > b`. |
+| `Erdos563Struct.card_lt_sum_of_window` | **The recursion with the sum bound.** If every `k`-set of `S` has between `a` and `b` edges, `binom k 2 − binom (k − t) 2 + 1 ≤ a` and `b + 1 ≤ binom (k − t) 2`, then `S.card < sumBound (k − t) t b = ∑_{r ≤ t} binom t r · leafBound (k − t) (b − minShift (k − t) r)`, where `leafBound k b = binom (k + leafSize b − 2) (k − 1)` and `minShift k r = r k + r(r − 1)/2` is the least total shift of a path with `r` red steps: over the number `r` of "red" steps (into the neighbourhood), the leaf bound for the upper end `b` shifted by the least possible amount. |
+| `Erdos563Struct.card_lt_two_pow_of_window` | **The readable form.** Under the same hypotheses `S.card < 2^(2k − t − 2)`, which is below the Erdős–Szekeres bound `4^(k − 1)` as soon as `t ≥ 1`. |
+| `Erdos563Struct.F_gt_of_shift` | For `0 ≤ α`, `t + 2 ≤ m`, `(1 − α)·binom m 2 + 1 ≤ binom (m − t) 2` and `2^(2m − t − 2) ≤ n`: `m < F(n, α)`. The largest admissible depth is the one to use. |
+| `Erdos563Struct.F_gt_of_sqrt` | **The closed form.** For `0 ≤ α < 1/2`, `2 ≤ m`, `⌈√(1 − α) m⌉ + 1 ≤ m` and `2^(m + ⌈√(1 − α) m⌉ − 1) ≤ n`: `m < F(n, α)` (the depth `t = m − ⌈√(1 − α) m⌉ − 1` is admissible). |
+| `Erdos563Struct.F_ge_log_sqrt` | **The log form.** For `0 < α < 1/2` and `2^((⌈4/α⌉ + 1)(1 + √(1 − α))) ≤ n`: `⌊log n / log 2 / (1 + √(1 − α))⌋ ≤ F(n, α)`. |
+| `Erdos563Struct.F_gt_log_of_alpha` | **Strictly above Erdős–Szekeres.** For `0 < α < 1/2` and `2^(4(1 + √(1 − α))/(1 − √(1 − α))) ≤ n`: `log n / log 4 + 1 < F(n, α)`. |
+| `Erdos563Struct.erdos_563_shift_bound` | Five of them in one statement: the power bound on vertex sets, `F_gt_of_shift`, `F_gt_of_sqrt`, `F_ge_log_sqrt` and `F_gt_log_of_alpha`. |
+
+That is what the Lean theorems give. In words: every colouring of `K_n` that is balanced on the `m`-sets carries
+the `α`-window `[f + 1, C − f − 1]` of size `m` (`f = ⌊α·binom m 2⌋`, `C = binom m 2`, by `window_of_alpha`),
+and the largest admissible depth is the one for which the shifted upper end still fits below the number of edges
+of a set of `m − t` vertices, `C − f ≤ binom (m − t) 2`; the depth is about `m(1 − √(1 − α))`, so the bound reads
+`m < F(n, α)` roughly once `n ≥ 2^((1 + √(1 − α)) m)` and, the other way round, `F(n, α) ≥ c(α) log₂ n` with
+`c(α) = 1/(1 + √(1 − α))`. Against the Erdős–Szekeres bound of this repository, `log n / log 4 < F(n, α)`, the
+constant goes from `1/2` to `1/(1 + √(1 − α))`, which tends to `1/2` as `α → 0` (no gain there, as it must be:
+`α = 0` is the Ramsey case) and to `1/(1 + √(1/2)) = 0.5858` as `α → 1/2`: a gain of `17%`. Some explicit values
+from the check program (`data/e563_shift_recursion.txt`; `m < F(n, α)` once `n` reaches the stated bound): at
+`α = 7/15` and `m = 80` the largest admissible depth is `t = 21`, the power bound is `2^137` against the
+Erdős–Szekeres bound `4^79 = 2^158`, and the sum bound is `2^123.4`; at `α = 0.49` and `m = 120` the depth is
+`t = 34`, the power bound `2^204` against `2^238`, the sum bound `2^184`. The sum bound is at most the power
+bound on a grid of `6787` instances and strictly smaller in every one (smallest ratio of the logarithms
+`0.712`, at `α = 7/15`, `m = 6`). **What this is:** a bound of order `log n` with an explicit constant depending on
+`α`, by Erdős–Szekeres and a recursion over a vertex split. **What it is not:** the best explicit constant: a
+third-party manuscript (Prior work) claims `F(n, α) ≥ 1 + ⌊(⌊log n / log 2⌋ + 1)/(1 − √α + √(1 − α))⌋`, whose constant
+`1/(1 − √α + √(1 − α))` is larger than `1/(1 + √(1 − α))` for every `α ∈ (0, 1/2)` (at `α = 1/4`: `0.732` against
+`0.536`; as `α → 1/2`: `1` against `0.586`); it is not refereed and not formalised, and nothing here formalises or
+improves it. Nor is it a bound with the classical dependence `(1 − 2α)^-2` (see **What is not claimed**); the
+thresholds are not meant to be sharp, and the constant is far from the constant of the random upper bound as `α`
+tends to `1/2`. **Where the method stops:** at
+a depth `t` with `f + 1 ≤ binom (m − t) 2 ≤ C − f − 1` the complete graph satisfies the window of the "all-blue"
+leaf on every number of vertices, so no finite leaf bound exists there (the leaf class is the original problem at an asymmetric
+window); the exact ceiling of the integer conditions is computed by the check program, which finds the extreme
+leaf unbounded at `63923` of `65018` ceiling instances of its grid. The depth `m(1 − √(1 − α))` is the limit of
+this method.
+
 **The table for $3 \le n \le 8$** (`Erdos563Struct.erdos_563_exact_small_values`: all thirty cells in one statement;
 `Erdos563Struct.F_eight_bounds`: the bracket, kept as in v0.1.1; v0.2.0:
 `Erdos563Struct.F_eight_seven_of_two_fifths` closes the bracket and `Erdos563Struct.erdos_563_exact_small_values_complete`
@@ -292,7 +383,15 @@ For v0.3.0: the instance `seven_le_F_of_two_fifths` of v0.1.1 is a dying window 
 `[15, 21]` of the size `9` is subcritical and still non-empty at the size `100`; and the hypotheses of the new lower
 bounds on `F` hold together at their instances: `6 < F(12, 2/5)` (`F_ge_of_dichotomy` at its boundary),
 `10 < F(10100, 2/5)` (`F_gt_of_delta`, `F_gt_of_floor_two_delta`), `16 < F(16100, 11/25)`
-(`F_gt_of_subcritical`, `F_gt_of_floor_two_delta`, where `2/(1 − 2α)` is not an integer).
+(`F_gt_of_subcritical`, `F_gt_of_floor_two_delta`, where `2/(1 − 2α)` is not an integer). For v0.4.0,
+`Erdos563/Witnesses.lean` is unchanged from v0.3.0: the non-vacuity instances of the eleven new theorems are checked by
+the exact check program `tools/erdos563_shift_recursion.py` and were confirmed again by the two blind reviews — the
+neighbourhood split and the leaf bound on the pentagon (`k = 3`, the window `[1, 2]`: `5 < 6`), the recursion at
+`k = 5`, `t = 1`, the window `[5, 5]` (`5 < sumBound 4 1 5 = 30 < 2^7`), and at `α = 2/5` `F_gt_of_shift` at `m = 6`,
+`t = 1`, `n = 512`; `F_gt_of_sqrt` at `m = 6`, `n = 1024`; `F_ge_log_sqrt` at `n = 2^20`; `F_gt_log_of_alpha` at
+`n = 2^32`. Two of them are stated for `0 ≤ α` and are vacuous at `α = 0`, as it must be since `α = 0` is the Ramsey
+case: `F_gt_of_shift` (`binom m 2 + 1 ≤ binom (m − t) 2` is impossible) and `F_gt_of_sqrt` (`⌈m⌉ + 1 ≤ m` fails);
+`F_ge_log_sqrt` and `F_gt_log_of_alpha` require `0 < α < 1/2`.
 
 **Statement fidelity.** `HasBalancedSubsets` and `F` are the upstream definitions word for word, three ways:
 `Erdos563/Upstream.lean` repeats the two definitions from the pinned file (a verbatim copy is kept under
@@ -301,11 +400,13 @@ proves by `rfl` that `Erdos563Struct.HasBalancedSubsets` and `Erdos563Struct.F` 
 theorem of this repository about `Erdos563Struct.F` is a theorem about the upstream `Erdos563.F`. Before the port to
 `v4.37.0` the same identities were checked against the FormalConjectures package itself. The repository imports
 Mathlib only and does not depend on that package; nothing is claimed about the statement `erdos_563` itself. The
-match between the `60` statements of `Challenge.lean`, `Solution.lean` and the backing theorems is a text
+match between the `71` statements of `Challenge.lean`, `Solution.lean` and the backing theorems is a text
 comparison made by `scripts/check_statements.py`; a registry's comparator (`lake comparator --config comparator.json`)
 checks it in Lean. Its dry run prints `Your solution is okay!`. The project definitions `subsets`, `adjacentPairs`
 and `Q` are the entry's own, like `edgeCount`, `BalancedCard`, `winLo` and `winHi`, and are restated in
-`Challenge.lean` from `Erdos563/Variance.lean` with text identical to the project file.
+`Challenge.lean` from `Erdos563/Variance.lean` with text identical to the project file; so are the four definitions
+of v0.4.0, `leafSize`, `minShift`, `leafBound` and `sumBound`, restated from `Erdos563/Shift.lean`: thirteen
+definitions in all, each in the `variable` and `open scoped` context of its source file (`docs/statement_comparison.md`).
 
 ## What is computer-verified, not kernel-checked
 
@@ -351,6 +452,17 @@ every profile (`--self-test` plants eight violations and expects each to be caug
   widths the worst case (52146 cases; at least `1.603`). `--self-test` plants eight violations
   (`data/e563_regimes_variance_selftest.txt`). The Lean proofs do not use this program.
 
+- **The v0.4.0 check program** (`tools/erdos563_shift_recursion.py`, `data/e563_shift_recursion.txt`): the
+  neighbourhood shift (the identity `e(X ∪ {v}) = e(X) + |N(v) ∩ X|` on every graph on `n ≤ 5` vertices and on
+  seeded samples at `n = 5, 6`: 98408 cases; the two window implications over all windows: 16488 cases); Erdős–Szekeres
+  on every order up to `6` that it can be exhausted (100511 graphs); the closed form of `leafSize` for `x ≤ 10^4`;
+  the leaf bound against the brute-force maxima for every window of size `k ≤ 6` (19 pairs decided by all graphs on
+  at most 6 vertices; the closest is `f = 5` against the bound `6`); the recursion inequality on its exact instance
+  `f(5, 5, 5) = 5 ≤ f(4, 1, 1) + f(4, 5, 5) + 1 = 4 + 4 + 1`; the admissibility grid (551 reduced fractions with
+  denominator at most 60, `m ≤ 120`: 64047 pairs, 65018 ceilings); the closed form (65450 cases; strictly below
+  Ramsey in 49740); the sum bound against the power bound (6787 cases). `--self-test` plants seven violations
+  (`data/e563_shift_recursion_selftest.txt`). The Lean proofs do not use this program.
+
 **Trusted base.** This part rests on the C compiler, the C enumerator, CPython, and their agreement up to $n = 7$;
 the values for $n = 8$ rest on the C enumerator alone (two runs byte-identical), on their agreement with the
 independently computed tables cited under **Prior work**, and on the Lean proofs of the cells that are exact.
@@ -367,6 +479,8 @@ independently computed tables cited under **Prior work**, and on the Lean proofs
 | the three regimes of a symmetric window and the dichotomy bound (`Erdos563/Regimes.lean`, v0.3.0) | lean | own-formulation | the dichotomy for every symmetric window and the ceiling `1` of the window method: original-unclaimed (no earlier claim found on 2026-12-25); the mathematics is elementary arithmetic and is not claimed as new |
 | the second-moment identities and the constant-`2` bound (`Erdos563/Variance.lean`, `Erdos563/Subcritical.lean`, v0.3.0) | lean | own-formulation | the identities, `m < F(n, α)` in the subcritical range and `⌊2/(1 − 2α)⌋ < F(n, α)` (for `⌊2/(1 − 2α)⌋ ≥ 10`): original-unclaimed (no earlier claim found on 2026-12-25); a second-moment count with Cauchy–Schwarz is a standard technique and is not claimed as new |
 | the v0.3.0 checks (`tools/erdos563_regimes_variance.py`) | computer-assisted-shared-tcb | — | finite checks of statements that are Lean theorems |
+| the shifted-window recursion and the log n lower bound with a constant depending on α (`Erdos563/Shift.lean`, v0.4.0) | lean | own-formulation | `window_shift`, `card_lt_sum_of_window`, `card_lt_two_pow_of_window`, `F_gt_of_shift`, `F_gt_of_sqrt`, `F_ge_log_sqrt`, `F_gt_log_of_alpha`, `erdos_563_shift_bound`: first-formalization as far as found on 2026-12-25 (the structured record of erdosledger.com included): a stronger explicit constant is claimed, unrefereed and not formalised, in a third-party manuscript of 24–25 December 2026 (Prior work), which lists the adaptive recursion as its own open refinement; no kernel-checked bound of this form was found earlier; the leaf bound `card_lt_choose_of_window` is an asymmetric form of the Erdős–Szekeres bound (first-formalization, from the project's `es_aux`); the mathematics is elementary and is not claimed as new |
+| the v0.4.0 checks (`tools/erdos563_shift_recursion.py`) | computer-assisted-shared-tcb | — | finite checks of statements that are Lean theorems |
 
 The labels are those of the method of the author's research toolkit. *lean*: every step is checked by the Lean
 kernel. *computer-assisted-independent*: two programs that share no code agree (the C enumerator and the pure-Python
@@ -380,8 +494,10 @@ the trusted base is the paragraph above.
 ## What is not claimed
 
 - **The asymptotic statement.** `erdos_563` remains open. There is no upper bound of order $\log n$ here and no
-  lower bound with a general dependence of $F$ on $\alpha$ beyond the two uniform families (see *A general
-  dependence on $\alpha$ beyond two families* below).
+  lower bound with a dependence of $F$ on $\alpha$ of the order of the classical theory: the two uniform families
+  are constants in $n$, and the lower bound of order $\log n$ of v0.4.0 has the constant $1/(1 + \sqrt{1-\alpha})$
+  in base 2 (see *The log bound of v0.4.0 and its limits* and *A general dependence on $\alpha$ beyond two
+  families* below).
 - **A stronger bound than the classical theory.** The five propagation instances are finite lower bounds at
   concrete $(n, \alpha)$; the uniform window theorem and the second-moment bound of v0.3.0 are families of such
   bounds (see below). Graph discrepancy theory gives more: every 2-colouring of $K_n$ has a vertex set whose
@@ -407,8 +523,24 @@ the trusted base is the paragraph above.
   `n ≥ 100(10⌊2/(1 − 2α)⌋ + 1)`: the constant `2`, at a much larger threshold in `n` that is not meant to be sharp.
   No theorem states `m < F(n, α)` for every `m ≤ 2/(1 − 2α)` at once: `F_gt_of_delta` covers `m ≥ 10` with
   `⌊m/2⌋ + 2 ≤ (1 − 2α)·C(m,2) ≤ m − 1`, and the corollary gives the largest such `m`, from which the smaller ones
-  follow because `F(n, α)` is one number. The classical discrepancy bound $\Omega((1-2\alpha)^{-2})$ is stronger
-  in $\alpha$ than both families and is not formalised here.
+  follow because `F(n, α)` is one number. Since v0.4.0 `F_ge_log_sqrt` states the first bound of this repository
+  that grows with `n` with a constant depending on `α` (above), and `F_gt_of_shift`, `F_gt_of_sqrt` its explicit
+  power-of-two forms. The classical discrepancy bound $\Omega((1-2\alpha)^{-2})$ is stronger in $\alpha$ than both
+  families and than the log bound, and is not formalised here.
+- **The log bound of v0.4.0 and its limits.** `F_ge_log_sqrt` states
+  $\lfloor \log n / \log 2 / (1 + \sqrt{1-\alpha}) \rfloor \le F(n,\alpha)$ for $0 < \alpha < 1/2$ and
+  $2^{(\lceil 4/\alpha \rceil + 1)(1 + \sqrt{1-\alpha})} \le n$; `F_gt_log_of_alpha` states
+  $\log n / \log 4 + 1 < F(n,\alpha)$ for $2^{4(1 + \sqrt{1-\alpha})/(1 - \sqrt{1-\alpha})} \le n$. The
+  constant $1/(1 + \sqrt{1-\alpha})$ in base 2 is strictly larger than $1/2$ for every $\alpha \in (0, 1/2)$ and
+  tends to $1/2$ as $\alpha \to 0$; it is not of order $(1-2\alpha)^{-2}$, and as $\alpha \to 1/2$ it stays
+  below `0.59` while the random upper bound of the prior work has a constant of order $(1-2\alpha)^{-2}$: the gap
+  between the two constants is not closed here. The thresholds are explicit and not meant to be sharp (for
+  $\alpha \to 0$ the threshold $2^{(\lceil 4/\alpha \rceil + 1)(1 + \sqrt{1-\alpha})}$ grows like
+  $2^{8/\alpha}$, while the gain over Erdős–Szekeres tends to $0$). The sharper sum bound
+  `card_lt_sum_of_window` is stated only for vertex sets with a window; no closed form in $\alpha$ is derived from
+  it here (on the grid of the check program the logarithm of the sum bound is between `71%` and `100%` of the
+  logarithm of the power bound, the smallest ratio being `0.712`). The method stops at the depth where the complete graph satisfies every constraint it sees on the
+  "all-blue" leaf; it does not reach the classical dependence.
 - **$F(17,\alpha) = 4$ for $\alpha < 1/6$** (Paley graph): search only.
 - **Attainability.** The propagated windows that survive are not known to be attainable: the propagation is an
   obstruction, not a construction. The second-moment bound is an obstruction too; it does not construct a
@@ -417,25 +549,51 @@ the trusted base is the paragraph above.
   before the docstring, wording and packaging corrections that they asked for; the corrected tree passed the same
   mechanical checks (kernel, kernel replay, axiom audit, comparator, two independent kernels), and the corrected
   wording was not reviewed again.
+- **Review of the v0.4.0 additions.** Two blind reviews were made on 2026-12-25 by independent AI sessions of
+  another model family than the writing agent, on the commit before the corrections: a proof-blind statement check
+  (all 71 statements and 13 definitions identical in `Challenge.lean`, `Solution.lean` and the project files,
+  faithful to the upstream definitions and non-vacuous, with the boundary cases checked by exact arithmetic; the
+  thirteen earlier modules byte-identical to v0.3.0; verdict `MATCH / NON-VACUOUS`) and a blind adversarial review
+  (mathematics, Lean proofs, gate records, Gate-0 packet, metadata against the live schema, anonymity and kernel
+  replays sound; verdict: no mathematical or kernel objection, local corrections needed). Both asked for corrections
+  of wording, metadata and packaging only; they are made in this version and listed in
+  [`docs/v040_changes.md`](docs/v040_changes.md), with one docstring of `Challenge.lean` as the only Lean edit and
+  the reviews made before them.
 - **Human review.** None of the proofs has been reviewed by a human mathematician.
 
 ## Prior work
 
-Checked on **2026-12-25** (the day the v0.3.0 package was prepared), on **2026-12-23** (the day before the v0.2.0
-release) and on **2026-12-22** (the day of the v0.1 release) across [`erdosproblems.com/563`](https://www.erdosproblems.com/563),
+Checked on **2026-12-25** twice (before the v0.3.0 package and again before the v0.4.0 work, with the structured
+record of `erdosledger.com` added: `/api/problems/563` and `/api/problems/563/bounds`, status `open`, no claim on
+the problem), on **2026-12-23** (the day before the v0.2.0 release) and on **2026-12-22** (the day of the v0.1
+release) across [`erdosproblems.com/563`](https://www.erdosproblems.com/563),
 the [`teorth/erdosproblems`](https://github.com/teorth/erdosproblems) database, `erdosproblemaday.com`,
-`google-deepmind/formal-conjectures` (file, commits, pull requests and issues), GitHub repository and code search,
-the Palomar Registry (full-text search and feed), arXiv, Zenodo and the OEIS. The full table of each search and what
-was read is in [`docs/prior_work_2026-12-22.md`](docs/prior_work_2026-12-22.md),
-[`docs/prior_work_2026-12-23.md`](docs/prior_work_2026-12-23.md) and
-[`docs/prior_work_2026-12-25.md`](docs/prior_work_2026-12-25.md). These were not complete literature searches; the
-optional web-search hook could not be read on the two earlier days and answered on 2026-12-25 (with generic and
-number-matching hits only).
+`erdosproblems.ai`, `erdosledger.com`, `google-deepmind/formal-conjectures` (file, commits, pull requests and
+issues), the public AI-review repository `BoltonBailey/formal-conjectures-ai-review`, GitHub repository and code
+search, the Palomar Registry (full-text search and feed), arXiv, Zenodo and the OEIS. The full table of each search
+and what was read is in [`docs/prior_work_2026-12-22.md`](docs/prior_work_2026-12-22.md),
+[`docs/prior_work_2026-12-23.md`](docs/prior_work_2026-12-23.md),
+[`docs/prior_work_2026-12-25.md`](docs/prior_work_2026-12-25.md) and
+[`docs/prior_work_2026-12-25b.md`](docs/prior_work_2026-12-25b.md) (the one of v0.4.0). These were not complete
+literature searches; the optional web-search hook could not be read on the two earlier days and answered on
+2026-12-25 (with generic and number-matching hits only).
 
 - **P. Erdős** (problem; [erdosproblems.com/563](https://www.erdosproblems.com/563), last edited 18 January 2026,
   0 proof claims; cited by the upstream file as [Er90b], *Problems and results on graphs and hypergraphs:
   similarities and differences*, Mathematics of Ramsey Theory (1990), 12–28). The teorth database and
-  erdosproblemaday.com show the problem as open.
+  erdosproblemaday.com show the problem as open. The page says: "It is easy to show via the probabilistic method
+  that $F(n,\alpha) \asymp_\alpha \log n$", without a constant.
+- **erdosledger.com** (the structured record; read on 2026-12-25 for v0.4.0): status `open`, group `open`, part
+  `Overall: Open`, no claim and no credit recorded. Two bound reports, both upper bounds: the random-colouring bound
+  $F(n,\alpha) \le (2/D)(\log n - \log\log n) + O_\alpha(1)$ with $D = \log 2 + \alpha \log\alpha +
+  (1-\alpha)\log(1-\alpha)$, from Theorem 1 of Balister, Bollobás, Sahasrabudhe and Veremyev, *Dense subgraphs
+  in random graphs* (arXiv:1803.10349; Discrete Applied Mathematics 2019), and the same bound in the working report
+  of 27 July 2026; and the special cases $R_\alpha(4) = 18, 10, 6$ and the table for $3 \le n \le 7$ of that
+  report. No lower bound with a constant depending on $\alpha$ is recorded. Relation to v0.4.0: none of these
+  overlaps the shifted-window recursion.
+- **erdosproblems.ai/problems/563** (read on 2026-10-08 per the site; read on 2026-12-25): status open; "The only
+  known result is the two-sided bound $c'_\alpha \log n < F(n,\alpha) < c''_\alpha \log n$"; the case
+  $\alpha = 0$ is the existence half of Problem 77. No lower-bound constant.
 - **erdosproblemaday.com working report, 27 July 2026** ([report/563](https://erdosproblemaday.com/report/563); the
   site's own attempt, labelled PARTIAL). Proves in prose the averaging lemma (= the heredity theorem here), states
   the density-Ramsey reformulation $F(n,\alpha) = \min\{k : R_\alpha(k) > n\}$, proves $R_\alpha(3)$ and
@@ -445,7 +603,16 @@ number-matching hits only).
   table of $F(n,\alpha)$ for $n \le 7$: the same values as the table of this repository for $n = 3, \ldots, 7$. It
   records that $n = 8$ was not computed. It also records the equivalence of the problem with the existence of
   $\lim_k \log R_\alpha(k)/k$ (at $\alpha = 0$ the open diagonal Ramsey limit) and a quantitative form of the random
-  upper bound. Read on 2026-12-22; none of it is formalised.
+  upper bound. Read on 2026-12-22. Proved independently in Lean here: its averaging lemma (only the sets of size
+exactly $m$ matter: `hasBalancedSubsets_iff_card_eq`), its constant-count obstruction on 4-sets
+(`F_gt_of_constant_of_not_dvd` at $(m, t, k) = (4, 3, 6)$, with the instance `five_le_F`) and the values of
+$F(n,\alpha)$ for $3 \le n \le 7$ (the first five rows of the table). Outside the formalisation: its density-Ramsey
+reformulation $F(n,\alpha) = \min\{k : R_\alpha(k) > n\}$ and its exact numbers $R_\alpha(3)$, $R_\alpha(4)$ with the
+Paley graph on 17 vertices. Re-read on 2026-12-25 for v0.4.0: its proof of
+  $R_\alpha(4) = 10$ on $[1/6, 1/3)$ splits the neighbourhood of one vertex into adjacent and non-adjacent
+  vertices, which is one level of the recursion of v0.4.0 (not iterated, and not stated as a bound on
+  $F(n,\alpha)$); for the lower bound it uses only $R_\alpha(k) \le R(k,k)$ and it gives no constant depending on
+  $\alpha$. The recursion of v0.4.0 was written independently of it.
 - **jartox11, 21 December 2026** ([submission](https://erdosproblemaday.com/submission/uedkya),
   [repository](https://github.com/jartox11/erdos-mining/tree/main/problems/563); verdict PARTIAL of the site's
   review of 22 December 2026). The exact $F(n,\alpha)$ for $n = 8, 9, 10, 11$ by exhaustive computation (nauty
@@ -498,14 +665,40 @@ number-matching hits only).
 - **`lefttosolve2/open-math-agents`**, `proofs/Erdos563.erdos_563.R1.H1.lean` (read on 2026-12-24 and 2026-12-25
   at two commits; byte-identical): a Lean proof of a reduction hypothesis for `erdos_563` whose premise (a constant
   and two-sided bounds for the extremal colourings) is not proved there. A reformulation; no theorem about $F$.
-- **Palomar Registry:** `PALOMAR-2026-12-22-000178` (this repository, v0.1.1 and its v0.2.0 revision); no other
+- **Aleznox, 25 December 2026** ([repository](https://github.com/Aleznox/erdos-563), created on 2026-12-25; README
+  and `verify.py` read the same day): the finite cell $q(14, 12) = 32$, closing the interval $31$–$32$ of the row
+  of David Balsa, by an explicit colouring and an averaging argument; AI assistance declared. A single finite cell at
+  $n = 14$; nothing asymptotic. Read from the repository; its script was not run; not checked here.
+- **Mandrilsquad1441, 24–25 December 2026** ([repository](https://github.com/Mandrilsquad1441/erdos-resultados/blob/f4160a170942e920a1e06506a75c815029083999/erdos162/cuerpo_envio.md),
+  read on 2026-12-25 at this commit; a submission body, not refereed): for #162, the duplicate statement of this
+  problem in Formal Conjectures (the same $F$), the claim $F(n,\alpha) \ge 1+\big\lfloor(\lfloor\log_2 n\rfloor+1)/\gamma(\alpha)\big\rfloor$
+  with $\gamma(\alpha)=1-\sqrt\alpha+\sqrt{1-\alpha}$ for every $n \ge 1$ and $0 \le \alpha < 1/2$, equivalently
+  $R_\alpha(k) \le 2^{\lceil\gamma(\alpha) k\rceil-1}$: a lower bound of order $\log n$ whose constant
+  $1/\gamma(\alpha)$ in base 2 grows from $1/2$ at $\alpha = 0$ to $1$ as $\alpha \to 1/2$. It comes with a written
+  elementary proof (an immersion lemma and a chain lemma), C and Python programs and a reported independent review.
+  **It is stronger than `F_ge_log_sqrt` for every $\alpha > 0$** and was listed by the prior-work search of v0.4.0 but
+  read in full only after the first v0.4.0 commit (`docs/v040_changes.md`). A small exact check of its chain lemma (every
+  word of length at most 14, nine values of $\alpha$), of its optimality proposition and of its bound against the exact
+  table for $n \le 8$ found no contradiction; its proof was not verified here and nothing of it is formalised here.
+  Its Observation 5 describes the recursion of `Erdos563/Shift.lean` in chain form and leaves open whether that
+  recursion has a smaller exponent; `docs/v040_changes.md` records where the window analysis of the recursion stops.
+- **Palomar Registry:** `PALOMAR-2026-12-22-000178` (this repository: v0.1.1 and its v0.2.0 and v0.3.0 revisions; v0.4.0
+  is not registered — on 2026-12-25 the registry serves the `-v3` record and no `-v4`); no other
   entry on the problem (full-text search, 2026-12-25).
 - **Scope gap remaining open:** nothing in this repository or in the prior work listed proves `erdos_563`. The
   only Lean bounds on $F$ with a dependence on $\alpha$ are the near-half theorem of Ivaj (within $O(1/n^2)$ of
-  $1/2$) and the two uniform families of this repository (v0.2.0, v0.3.0); no earlier claim of the window-death
-  statement for every odd $D$ was found on 2026-12-23 (v0.1.1 had recorded it as a finite observation), and no
-  earlier claim of the three-regime dichotomy, of a lower bound throughout the subcritical range, or of a uniform
-  bound $\lfloor 2/(1-2\alpha)\rfloor < F(n,\alpha)$ (for $\lfloor 2/(1-2\alpha)\rfloor \ge 10$) was found on 2026-12-25.
+  $1/2$) and the two uniform families of this repository (v0.2.0, v0.3.0); since v0.4.0 also the lower bound
+  $\lfloor \log n / \log 2 / (1 + \sqrt{1-\alpha}) \rfloor \le F(n,\alpha)$ of this repository; no earlier
+  claim of the window-death statement for every odd $D$ was found on 2026-12-23 (v0.1.1 had recorded it as a finite
+  observation), no earlier claim of the three-regime dichotomy, of a lower bound throughout the subcritical range,
+  or of a uniform bound $\lfloor 2/(1-2\alpha)\rfloor < F(n,\alpha)$ (for $\lfloor 2/(1-2\alpha)\rfloor \ge 10$)
+  was found on 2026-12-25. For v0.4.0 the claim is narrower: no kernel-checked lower bound on $F(n,\alpha)$ of order
+  $\log n$ with an explicit constant depending on $\alpha$ was found on 2026-12-25 (the structured record of
+  erdosledger.com included, which lists no claim on the problem), but a third-party manuscript of 24–25 December 2026
+  (Prior work; not refereed, not formalised) claims a stronger explicit constant, $1/(1-\sqrt\alpha+\sqrt{1-\alpha})$
+  in base 2, and describes the neighbourhood-split recursion as its own open refinement; the v0.4.0 constant is not
+  claimed to be new as mathematics. The literature on density Ramsey numbers $R_\alpha(k)$ and on Ramsey numbers with
+  a tolerance was not searched beyond these sources.
 
 ## AI involvement
 
@@ -523,6 +716,10 @@ number-matching hits only).
 | Proof-blind statement check of the v0.3.0 additions (2026-12-25) | an independent AI review session (Gemini), verdict: all 60 statements and 9 definitions match and are non-vacuous, with the boundary cases checked by exact arithmetic; the mathematics, the Gate-0 record, the metadata schema, the prior-work record and the kernel receipts sound; local fixes needed (docstrings, wording, packaging) |
 | Blind adversarial review of the v0.3.0 additions (2026-12-25) | an independent AI review session (Gemini), verdict: no mathematical or kernel objection; the Gate-0 re-execution reproduced and an independent spot-check passed; local corrections needed (a spliced paragraph of `README.md`, a prose arithmetic typo in the Gate-0 manuscript, untracked log files of the research record, an optional pin of the preflight workflow) |
 | Docstring, wording and packaging corrections after these two reviews (2026-12-25) | GLM 5.4 (an AI agent); the Lean edits are docstrings only (the files with their comments removed are identical to the reviewed commit), no statement, no definition and no proof body changed; the corrected tree passes the same mechanical gate, comparator and two kernels; the corrected wording was not reviewed again |
+| v0.4.0: `Erdos563/Shift.lean`, its check program, the eleven new compared theorems, the four new definitions, this README and the metadata (2026-12-25) | GLM 5.4 (an AI agent); every claim was tested with the exact check program before it was written in Lean; mechanical gate, comparator and two independent kernels; reviewed blind the same day (the next two rows) |
+| Proof-blind statement check of the v0.4.0 additions (2026-12-25) | an independent AI review session (Gemini), verdict: all 71 statements and 13 definitions match and are non-vacuous, with the boundary cases (truncated subtraction, `Nat.floor`, the empty window, `α = 0`) checked by exact arithmetic; the mathematics, the upstream fidelity, the zero regression on v0.3.0, the metadata against the live schema and the kernel receipts sound; local fixes needed (metadata and documentation: a retracted sentence in the public abstract, stale counts, stale phrasing) |
+| Blind adversarial review of the v0.4.0 additions (2026-12-25) | an independent AI review session (Gemini), verdict: no mathematical or kernel objection; the Gate-0 re-execution reproduced the receipt's digests and an independent spot-check passed; local corrections needed (the abstract and scope wording, a factor in a printed table column of the check program, a transposed pair of values in the prior-work record, stale counts and phrasing, the three nonblocking notes of the registry's editorial review of v0.3.0, a truncated docstring, an optional pin of the preflight workflow) |
+| Wording, metadata and packaging corrections after these two reviews (2026-12-25) | GLM 5.4 (an AI agent); the only Lean edit is a docstring of `Challenge.lean` (the file with its comments removed is identical to the reviewed commit); no statement, no definition and no proof body changed; one factor in the printed table of the check program corrected (its checks and their counts unchanged); the corrected tree passes the same mechanical gate, comparator and two kernels; the corrected wording was not reviewed again |
 | Human review | none by a mathematician; the author reviewed the result, the prior-work record and the packaging and authorized publication |
 
 The two reviews of 2026-12-22 were made on the frozen second version of the proofs (Lean `v4.34.1`) and are
@@ -548,21 +745,22 @@ Mathlib `v4.37.0` = `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`), Python 3.8+ and
 
 `verify.sh` performs, and prints `RESULT: PASS` only if all pass:
 
-1. **Statement identity** (`scripts/check_statements.py`): the nine definitions reached by the compared statements
+1. **Statement identity** (`scripts/check_statements.py`): the thirteen definitions reached by the compared statements
    are identical in `Challenge.lean` and the project files, in the same `variable` and `open` context; the
-   `60` statements are identical in `Challenge.lean`, `Solution.lean` and the backing `*_thm` theorems;
+   `71` statements are identical in `Challenge.lean`, `Solution.lean` and the backing `*_thm` theorems;
    the two upstream definitions are the same text in `Erdos563/Upstream.lean`, `Erdos563/Definitions.lean` and the
-   pinned upstream file, whose digest is the one in `NOTICE`. Fourteen negative controls must be rejected.
-2. **`Challenge.lean`** elaborates with exactly `60` `sorry` warnings (the deliberate statement holes) and
+   pinned upstream file, whose digest is the one in `NOTICE`. Seventeen negative controls must be rejected.
+2. **`Challenge.lean`** elaborates with exactly `71` `sorry` warnings (the deliberate statement holes) and
    nothing else.
-3. **Build:** the twelve proof modules, the bridge, the root module and `Solution` build with zero warnings.
+3. **Build:** the thirteen proof modules, the bridge, the root module and `Solution` build with zero warnings.
 4. **Lean 4 gate** (`scripts/lean_gate.py`, `scripts/lean/GateAudit.lean`): source scan, build, pinned packages,
-   `leanchecker` kernel replay of every module, and the out-of-band axiom audit of the `245` theorems of the
-   proof files, the 2 bridge identities and the `60` public theorems.
-5. **Search programs:** the four self-tests (every planted violation caught: 8, 1, 13 and 8), the exact small
+   `leanchecker` kernel replay of every module, and the out-of-band axiom audit of the `269` theorems of the
+   proof files, the 2 bridge identities and the `71` public theorems.
+5. **Search programs:** the five self-tests (every planted violation caught: 8, 1, 13, 8 and 7), the exact small
    values for $3 \le n \le 8$ recomputed exhaustively and compared with `data/e563_range_n8.txt`, the independence
    of the output of the number of chunks, the finite check of the propagation recursion, the v0.2.0 checks against
-   `data/e563_window_death.txt`, and the v0.3.0 checks against `data/e563_regimes_variance.txt`.
+   `data/e563_window_death.txt`, the v0.3.0 checks against `data/e563_regimes_variance.txt`, and the v0.4.0 checks
+   against `data/e563_shift_recursion.txt`.
 6. **Checksums:** every file of the repository is listed in `SHA256SUMS` with a matching digest.
 
 GitHub Actions CI ([`verify`](.github/workflows/verify.yml)) runs `bash verify.sh` on every push, tag and pull
@@ -598,26 +796,44 @@ then `lake comparator --config comparator.json` (Linux; prints `Your solution is
 - `Erdos563/Subcritical.lean` — (v0.3.0) the width bound of the subcritical range, the final polynomial
   inequality, the second-order contradiction, and `m < F(n, α)` in the subcritical range, in terms of
   `δ = 1 − 2α`, and the constant-`2` corollary.
+- `Erdos563/Shift.lean` — (v0.4.0) the neighbourhood split, the leaf bound, the closed form of the leaf clique
+  size, the recursion with its sum bound and its power bound, and the bounds on `F` at a given depth, in closed
+  form, in logarithmic form and against Erdős–Szekeres.
 - `Erdos563/Upstream.lean` — the two upstream definitions word for word and the two `rfl` identities.
-- `Erdos563.lean` — the root module. `Challenge.lean` — the `60` compared statements with `sorry`, over
-  Mathlib only, with the nine definitions they reach copied word for word. `Solution.lean` — the `60`
+- `Erdos563.lean` — the root module. `Challenge.lean` — the `71` compared statements with `sorry`, over
+  Mathlib only, with the thirteen definitions they reach copied word for word. `Solution.lean` — the `71`
   public theorems, declared from their backing `*_thm` theorems.
-- `comparator.json` — names the `60` compared theorems and the permitted axioms.
+- `comparator.json` — names the `71` compared theorems and the permitted axioms.
   `formalization.yaml` — registry metadata (`formalization.yaml` format v0.4).
 - `verify.sh`, `scripts/check_statements.py`, `scripts/lean_gate.py`, `scripts/leanlex.py`, `scripts/lean/GateAudit.lean`
   — the one-command check and the gate; `scripts/second_kernel.sh` (v0.3.0) — the `con-ron` / `nanoda` dry run.
 - `tools/e563_profiles.c`, `tools/erdos563_finite_values.py`, `tools/e563_scaling_observation.py`,
-  `tools/erdos563_window_death.py`, `tools/erdos563_regimes_variance.py` — the enumerator and the four check
-  programs; `data/` — their stored outputs.
+  `tools/erdos563_window_death.py`, `tools/erdos563_regimes_variance.py`, `tools/erdos563_shift_recursion.py` —
+  the enumerator and the five check programs; `data/` — their stored outputs.
 - `upstream/` — the pinned upstream file, verbatim, with its commit and digest.
 - `docs/prior_work_2026-12-22.md`, `docs/prior_work_2026-12-23.md`, `docs/prior_work_2026-12-25.md`,
-  `docs/statement_comparison.md`, `docs/v020_changes.md`, `docs/v030_changes.md`, `docs/reviews/` — the dated
-  prior-work searches, the statement record, the v0.2.0 and v0.3.0 change records and the two independent reviews.
+  `docs/prior_work_2026-12-25b.md`, `docs/statement_comparison.md`, `docs/v020_changes.md`, `docs/v030_changes.md`,
+  `docs/v040_changes.md`, `docs/reviews/` — the dated prior-work searches, the statement record, the v0.2.0,
+  v0.3.0 and v0.4.0 change records and the two independent reviews.
 - `.github/workflows/verify.yml`, `.github/workflows/palomar-preflight.yml` — CI and the advisory preflight.
 - `CITATION.cff`, `LICENSE`, `NOTICE`, `SHA256SUMS` — citation, Apache-2.0 licence, attribution, checksums.
 
 ## Verification and review record
 
+- **Version 0.4.0** (2026-12-25): one new proof file, `Erdos563/Shift.lean`, eleven new compared theorems (71 in
+  all), four new definitions (`leafSize`, `minShift`, `leafBound`, `sumBound`), one new check program and the
+  metadata; no statement and no definition of v0.3.0 changed. The shifted-window recursion (`window_shift`,
+  `card_lt_choose_of_window`, `leafSize_choose_two_gt`, `leafSize_pred_choose_two_le`, `card_lt_sum_of_window`,
+  `card_lt_two_pow_of_window`) and the bounds on `F` (`F_gt_of_shift`, `F_gt_of_sqrt`, `F_ge_log_sqrt`,
+  `F_gt_log_of_alpha`, `erdos_563_shift_bound`). Checked by the mechanical gate (`RESULT: PASS` on the `269`
+  theorems of the proof files, the 2 bridge identities and the `71` public theorems; kernel replay by
+  `leanchecker`), the comparator and the two independent kernels `con-ron` and `nanoda`; the record is in
+  [`docs/v040_changes.md`](docs/v040_changes.md). Every claim was tested with an exact check program before it was
+  written in Lean. Reviewed blind on 2026-12-25 (a proof-blind statement check and an adversarial review): the
+  corrections asked for, of wording, metadata and packaging only, are made in this version and listed in
+  [`docs/v040_changes.md`](docs/v040_changes.md); no Lean statement, definition or proof body changed (one
+  docstring of `Challenge.lean`), and the reviews were made before them. The prior-work search was repeated on
+  2026-12-25 with the structured record of `erdosledger.com` included.
 - **Version 0.3.0** (2026-12-25): three new proof files, `Erdos563/Regimes.lean`, `Erdos563/Variance.lean` and
   `Erdos563/Subcritical.lean`, sixteen new compared theorems (60 in all), one new check program, seven witness
   examples and the metadata; no statement and no definition of v0.2.0 changed. The exact three-regime dichotomy of a
@@ -629,7 +845,7 @@ then `lake comparator --config comparator.json` (Linux; prints `Your solution is
   `leanchecker`), the comparator and the two independent kernels `con-ron` and `nanoda`; the record is in
   [`docs/v030_changes.md`](docs/v030_changes.md). Every claim was tested with an exact check program before it was
   written in Lean. Reviewed blind on 2026-12-25 (a proof-blind statement check and an adversarial review): the
-  corrections asked for, of docstrings, wording and packaging only, are made in this version and listed in
+  corrections asked for, of docstrings, wording and packaging only, were made in v0.3.0 and are listed in
   [`docs/v030_changes.md`](docs/v030_changes.md); no Lean statement, definition or proof body changed, and the
   reviews were made before them. The prior-work search was repeated on 2026-12-25.
 - **Version 0.2.0** (2026-12-24): two new proof files, `Erdos563/Symmetric.lean` and `Erdos563/Eight.lean`, twelve new
